@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10283d">
+    <title>Misión secreta · Irene &amp; Nacho</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: light;
+            --page: #f5f7f5;
+            --card: rgba(255, 255, 255, .96);
+            --soft: #f0f6f6;
+            --ink: #263746;
+            --muted: #647484;
+            --accent: #288eb0;
+            --accent-strong: #197b9b;
+            --line: rgba(56, 176, 207, .28);
+            --shadow: 0 18px 48px rgba(25, 59, 77, .1);
+        }
+        * { box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 30px 16px 54px;
+            color: var(--ink);
+            background:
+                radial-gradient(ellipse at 12% 12%, rgba(56, 176, 207, .11), transparent 28%),
+                radial-gradient(ellipse at 88% 56%, rgba(56, 176, 207, .08), transparent 30%),
+                linear-gradient(135deg, #f8faf8, var(--page) 52%, #edf3f1);
+            font-family: 'Montserrat', sans-serif;
+            transition: background .35s, color .35s;
+        }
+        body.night {
+            color-scheme: dark;
+            --page: #0e2439;
+            --card: rgba(17, 42, 66, .96);
+            --soft: #0b1d2e;
+            --ink: #eaf2f7;
+            --muted: #b2c2d0;
+            --accent: #7dd3fc;
+            --accent-strong: #38b0cf;
+            --line: rgba(125, 211, 252, .3);
+            --shadow: 0 20px 55px rgba(0, 0, 0, .28);
+            background:
+                radial-gradient(ellipse at 12% 12%, rgba(56, 176, 207, .13), transparent 30%),
+                radial-gradient(ellipse at 88% 56%, rgba(56, 176, 207, .09), transparent 32%),
+                linear-gradient(145deg, #10283d, #0e2439 58%, #091a29);
+        }
+        button, input, textarea { font: inherit; }
+        .page { width: min(100%, 760px); margin: 0 auto; }
+        .top-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 30px; }
+        .top-actions a, .theme-toggle {
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            color: var(--accent);
+            background: var(--card);
+            text-decoration: none;
+            font: 600 11px 'Cinzel', serif;
+            letter-spacing: .06em;
+            padding: 10px 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(25, 59, 77, .08);
+        }
+        .theme-toggle { display: inline-flex; width: 42px; height: 42px; align-items: center; justify-content: center; padding: 10px; transition: color .2s, background .2s, border-color .2s; }
+        .theme-toggle:hover { color: #fff; background: var(--accent); border-color: var(--accent); }
+        .theme-toggle svg { width: 16px; height: 16px; }
+        .theme-icon-sun { display: none; }
+        body.night .theme-icon-moon { display: none; }
+        body.night .theme-icon-sun { display: block; }
+        .page-heading { margin: 0 auto 30px; padding: 0 12px; text-align: center; }
+        .crest { color: var(--accent); font-size: 34px; filter: drop-shadow(0 0 12px rgba(56, 176, 207, .28)); }
+        .eyebrow { margin: 8px 0; color: var(--accent); font: 600 11px 'Cinzel', serif; letter-spacing: .2em; text-transform: uppercase; }
+        h1, h2, h3 { font-family: 'Cinzel', serif; }
+        h1 { margin: 8px 0 0; color: var(--accent); font-size: clamp(25px, 5.8vw, 36px); line-height: 1.2; }
+        .intro-card { padding: clamp(24px, 6vw, 42px); text-align: center; }
+        .intro { max-width: 630px; margin: 0 auto; font: 20px/1.55 'Cormorant Garamond', Georgia, serif; }
+        .intro p { margin: 13px 0 0; }
+        .content-stack { display: grid; gap: 0; }
+        .mission-section {
+            padding: clamp(22px, 5vw, 38px);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: var(--card);
+            box-shadow: var(--shadow);
+        }
+        .section-title { margin: 0 0 7px; color: var(--ink); font-size: 18px; }
+        .section-intro { margin: 0 0 22px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+        .field { margin: 19px 0; }
+        label { display: block; margin-bottom: 7px; color: var(--ink); font-size: 12px; font-weight: 600; }
+        .required { color: var(--accent-strong); }
+        input[type="text"], textarea, .search-input {
+            display: block;
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 14px;
+            color: var(--ink);
+            background: var(--soft);
+            outline: none;
+            font-size: 13px;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        input[type="text"]:focus, textarea:focus, .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 176, 207, .13); }
+        input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
+        textarea { min-height: 190px; resize: vertical; line-height: 1.6; }
+        .hint { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+        .search-results { display: grid; gap: 7px; margin-top: 9px; }
+        .guest-option { width: 100%; padding: 11px 13px; text-align: left; color: var(--ink); border: 1px solid var(--line); border-radius: 11px; background: var(--card); cursor: pointer; }
+        .guest-option:hover, .guest-option[aria-pressed="true"] { border-color: var(--accent); background: var(--soft); }
+        .guest-option strong { display: block; font-size: 13px; }
+        .guest-option small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+        .selected-person { display: none; margin-top: 10px; padding: 10px 13px; border-radius: 10px; color: var(--accent); background: var(--soft); font-size: 12px; }
+        .selected-person.visible { display: block; }
+        .recipe-card { margin-top: 20px; padding: clamp(17px, 4vw, 25px); border: 1px solid var(--line); border-radius: 17px; background: var(--soft); }
+        .file-input { width: 100%; padding: 10px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); background: var(--card); font-size: 12px; }
+        .file-list { margin-top: 6px; color: var(--muted); font-size: 11px; }
+        .button { min-height: 44px; padding: 12px 20px; border: 1px solid var(--accent-strong); border-radius: 999px; color: #fff; background: var(--accent-strong); font: 600 11px 'Cinzel', serif; letter-spacing: .06em; cursor: pointer; }
+        body.night .button { color: #092033; }
+        .button:hover { filter: brightness(1.06); transform: translateY(-1px); }
+        .actions { display: flex; justify-content: center; margin-top: 22px; }
+        .notice { display: none; margin-top: 18px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 13px; color: var(--ink); background: var(--soft); font-size: 12px; line-height: 1.6; }
+        .notice.visible { display: block; }
+        .notice strong { color: var(--accent); }
+        .separator { display: flex; align-items: center; justify-content: center; gap: 12px; height: 86px; color: var(--accent); }
+        .separator::before, .separator::after { content: ''; width: min(22vw, 120px); height: 1px; background: linear-gradient(90deg, transparent, var(--line)); }
+        .separator::after { transform: scaleX(-1); }
+        .separator span { font-size: 20px; filter: drop-shadow(0 0 8px rgba(56, 176, 207, .25)); }
+        .back-link { display: block; width: fit-content; margin: 28px auto 0; color: var(--accent); font: 600 11px 'Cinzel', serif; text-decoration: none; }
+        @media (max-width: 520px) {
+            body { padding: 16px 11px 36px; }
+            .top-actions { margin-bottom: 24px; }
+            .top-actions a, .theme-toggle { padding: 9px 11px; font-size: 10px; }
+            .intro { font-size: 18px; }
+            .separator { height: 66px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="top-actions">
+            <a href="index.html#sec-rsvp">← Volver a la invitación</a>
+            <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar modo día o noche" title="Cambiar modo día o noche">
+                <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+                <svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+            </button>
+        </div>
+
+        <header class="page-heading">
+            <div class="crest" aria-hidden="true">✦</div>
+            <p class="eyebrow">Irene &amp; Nacho · 01.05.2027</p>
+            <h1>La misión secreta</h1>
+        </header>
+
+        <main class="content-stack">
+            <section class="mission-section intro-card" aria-label="Introducción a la misión">
+                <div class="intro">
+                    <p>Como muchos ya sabréis, Nacho es un gran cocinillas.</p>
+                    <p>Ya borda más de un plato estrella dominado, así que se nos ha ocurrido prepararle un regalo muy especial de parte de todos para la boda:</p>
+                    <p><b>¡Nuestro propio libro de recetas escrito por todos vosotros!</b></p>
+                    <p>Ya sea una tarta, un bizcocho o unas galletas, un buen guiso, un asado o una salsa especial; ese plato que tienes totalmente masterizado, la receta de tu madre o tu abuela que nunca se olvida o esa que llevas tiempo queriendo probar.</p>
+                    <p>Es el momento perfecto de rescatar esas libretas de recetas de casa, preguntar a la familia o animarse a encender la cocina estos días para preparar algo rico.</p>
+                    <p>Nos encantaría contar con vuestra aportación para que nuestra cocina, en esta nueva etapa, tenga ese sabor a casa de cada uno de vosotros.</p>
+                </div>
+            </section>
+
+            <div class="separator" aria-hidden="true"><span>✦</span></div>
+
+            <form id="mission-form" class="content-stack">
+                <section class="mission-section" aria-labelledby="participant-title">
+                    <h2 id="participant-title" class="section-title">¿Quién eres?</h2>
+                    <p class="section-intro">Elige tu nombre para identificar tu participación. Cada invitado y acompañante puede participar de forma independiente.</p>
+                    <div class="field">
+                        <label for="guest-search">¿Quién eres? <span class="required">*</span></label>
+                        <input id="guest-search" class="search-input" type="text" autocomplete="off" placeholder="Busca tu nombre o apellido…" required>
+                        <div id="guest-search-results" class="search-results" role="listbox" aria-label="Resultados de invitados"></div>
+                        <div id="selected-person" class="selected-person" aria-live="polite"></div>
+                    </div>
+                    <div class="field">
+                        <label for="recipe-alias">¿Cómo quieres firmar? <span class="required">*</span></label>
+                        <input id="recipe-alias" type="text" maxlength="100" placeholder="Ej.: Antonio IV, Primo Alberto, Maeh..." required>
+                        <p class="hint">Esta es la firma que aparecerá impresa junto a la receta; puede ser tu nombre, un apodo, nickname... </p>
+                    </div>
+                </section>
+
+                <div class="separator" aria-hidden="true"><span>✧</span></div>
+
+                <section class="mission-section" aria-labelledby="recipe-title">
+                    <h2 id="recipe-title" class="section-title">¡Añade tu receta al libro!</h2>
+                    
+                        <div class="field">
+                            <label for="dish-title">Título del plato <span class="required">*</span></label>
+                            <input id="dish-title" type="text" maxlength="120" placeholder="Ej.: Las croquetas de la abuela" required>
+                        </div>
+                        <div class="field">
+                            <label for="story">Historia o comentario</label>
+                            <textarea id="story" rows="3" style="min-height: 120px" placeholder="Totalmente libre"></textarea>
+                            <p class="hint">¿Tiene historia? ¿Cuándo lo preparas? ¿A qué te recuerda? ¿Tiene algún truco? También puedes dejarle una nota a Nacho para cuando se ponga a cocinarlo.</p>
+                        </div>
+                        <div class="field">
+                            <label for="ingredients">Ingredientes y preparación <span class="required">*</span></label>
+                            <textarea id="ingredients" required placeholder="Ingredientes (cantidades aproximadas) y pasos principales…"></textarea>
+                            <p class="hint">No hace falta medir cada gramo con precisión quirúrgica ni escribir 500 líneas: con cantidades aproximadas y los pasos principales, tal como lo haces en casa, será perfecto.</p>
+                        </div>
+                        <div class="field">
+                            <label for="photos">Fotos:</label>
+                            <input id="photos" class="file-input" type="file" accept="image/*" multiple>
+                            <p class="hint">Sube alguna que ya tengas del plato terminado o del proceso. ¡O si te animas prepara el plato y hazte una foto con él!</p>
+                            <div id="file-list" class="file-list" aria-live="polite"></div>
+                        </div>
+                    <div class="actions">
+                        <button class="button" type="submit">Preparar mi envío</button>
+                    </div>
+                    <div id="form-notice" class="notice" role="status" aria-live="polite"></div>
+                </section>
+            </form>
+        </main>
+        <a class="back-link" href="index.html#sec-rsvp">Volver a la invitación</a>
+    </div>
+
+    <script>
+        const themeToggle = document.getElementById('theme-toggle');
+        try {
+            document.body.classList.toggle('night', sessionStorage.getItem('ireneNachoDarkMode') === 'true');
+        } catch (_) {}
+        themeToggle.addEventListener('click', () => {
+            const isNight = document.body.classList.toggle('night');
+            try { sessionStorage.setItem('ireneNachoDarkMode', String(isNight)); } catch (_) {}
+        });
+
+        const searchInput = document.getElementById('guest-search');
+        const resultsEl = document.getElementById('guest-search-results');
+        const selectedPersonEl = document.getElementById('selected-person');
+        const formNotice = document.getElementById('form-notice');
+        const photosInput = document.getElementById('photos');
+        const fileList = document.getElementById('file-list');
+        let participants = [];
+        let selectedParticipant = null;
+
+        function normalizeText(value) {
+            return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        }
+
+        function loadParticipants() {
+            try {
+                const groups = JSON.parse(sessionStorage.getItem('ireneNachoGuestGroups') || '[]');
+                groups.forEach(group => {
+                    (group.members || []).forEach(member => {
+                        const name = `${member.firstName || ''} ${member.lastName || ''}`.trim();
+                        if (name) participants.push({ name, groupId: group.groupId, personId: member.id, kind: 'member' });
+                    });
+                    const plusOne = group.extraPlusOne;
+                    if (plusOne && plusOne.name) {
+                        participants.push({ name: plusOne.name, groupId: group.groupId, personId: 'extraPlusOne', kind: 'plus-one' });
+                    }
+                });
+            } catch (_) {
+                participants = [];
+            }
+        }
+
+        function escapeHtml(value) {
+            const element = document.createElement('span');
+            element.textContent = value;
+            return element.innerHTML;
+        }
+
+        function selectParticipant(participant) {
+            selectedParticipant = participant;
+            searchInput.value = participant.name;
+            resultsEl.innerHTML = '';
+            selectedPersonEl.textContent = `Participante seleccionado: ${participant.name}${participant.kind === 'plus-one' ? ' (acompañante)' : ''}`;
+            selectedPersonEl.classList.add('visible');
+            formNotice.classList.remove('visible');
+        }
+
+        searchInput.addEventListener('input', () => {
+            const query = normalizeText(searchInput.value);
+            selectedParticipant = null;
+            selectedPersonEl.classList.remove('visible');
+            resultsEl.innerHTML = '';
+            if (query.length < 2) return;
+
+            if (!participants.length) {
+                resultsEl.innerHTML = '<p class="hint">No encontramos la lista de invitados en esta sesión. Vuelve a la invitación, accede con tu contraseña y abre de nuevo la misión.</p>';
+                return;
+            }
+            const matches = participants.filter(person => normalizeText(person.name).includes(query)).slice(0, 12);
+            if (!matches.length) {
+                resultsEl.innerHTML = '<p class="hint">No hay coincidencias. Prueba con otra parte de tu nombre.</p>';
+                return;
+            }
+            resultsEl.innerHTML = matches.map((person, index) => `
+                <button type="button" class="guest-option" role="option" data-match="${index}">
+                    <strong>${escapeHtml(person.name)}</strong>
+                    <small>${person.kind === 'plus-one' ? 'Acompañante · selección individual' : 'Invitado · selección individual'}</small>
+                </button>
+            `).join('');
+            resultsEl.querySelectorAll('.guest-option').forEach((button, index) => {
+                button.addEventListener('click', () => selectParticipant(matches[index]));
+            });
+        });
+
+        photosInput.addEventListener('change', () => {
+            const names = Array.from(photosInput.files || []).map(file => file.name);
+            fileList.textContent = names.length ? `Seleccionadas: ${names.join(', ')}` : '';
+        });
+
+        document.getElementById('mission-form').addEventListener('submit', event => {
+            event.preventDefault();
+            if (!selectedParticipant) {
+                formNotice.innerHTML = '<strong>Selecciona tu nombre de la lista.</strong> Escribe en el buscador y elige el resultado que te corresponde.';
+                formNotice.classList.add('visible');
+                searchInput.focus();
+                return;
+            }
+            formNotice.innerHTML = '<strong>¡La receta está lista para la misión!</strong> El formulario todavía no está conectado al sistema de envío, así que no se ha guardado ni enviado. Cuando esté disponible, podrás mandarla desde aquí.';
+            formNotice.classList.add('visible');
+        });
+
+        loadParticipants();
+    </script>
+</body>
+</html>
