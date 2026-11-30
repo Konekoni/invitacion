@@ -142,7 +142,7 @@
 <body>
     <div class="page">
         <div class="top-actions">
-            <a href="index.html#sec-rsvp">← Volver a la invitación</a>
+            <a href="index.html#sec-rsvp" onclick="prepareInvitationReturn()">← Volver a la invitación</a>
             <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar modo día o noche" title="Cambiar modo día o noche">
                 <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
@@ -209,12 +209,7 @@
                             <textarea id="ingredients" required placeholder="Ingredientes (cantidades aproximadas) y pasos principales…"></textarea>
                             <p class="hint">No hace falta medir cada gramo con precisión quirúrgica ni escribir 500 líneas: con cantidades aproximadas y los pasos principales, tal como lo haces en casa, será perfecto.</p>
                         </div>
-                        <div class="field">
-                            <label for="photos">Fotos:</label>
-                            <input id="photos" class="file-input" type="file" accept="image/*" multiple>
-                            <p class="hint">Sube alguna que ya tengas del plato terminado o del proceso. ¡O si te animas prepara el plato y hazte una foto con él!</p>
-                            <div id="file-list" class="file-list" aria-live="polite"></div>
-                        </div>
+                        <p class="hint">Por ahora no se guardan fotos; envía únicamente el texto de tu receta.</p>
                     <div class="actions">
                         <button class="button" type="submit">Preparar mi envío</button>
                     </div>
@@ -235,12 +230,25 @@
             try { sessionStorage.setItem('ireneNachoDarkMode', String(isNight)); } catch (_) {}
         });
 
+        const API_URL = 'https://script.google.com/macros/s/AKfycbxmHgjzRVIZpZwV6BhO6Qeo4ohQAZIra61EgdiCz9vvEMlhzGixNyZRX2k-UzSKzRAopA/exec';
+
+        function prepareInvitationReturn() {
+            try {
+                const password = sessionStorage.getItem('ireneNachoGuestAccessPassword') || '';
+                const groups = JSON.parse(sessionStorage.getItem('ireneNachoGuestGroups') || '[]');
+                if (password && Array.isArray(groups) && groups.length) {
+                    localStorage.setItem('ireneNachoMissionReturn', JSON.stringify({
+                        password,
+                        groups,
+                        expiresAt: Date.now() + 10 * 60 * 1000
+                    }));
+                }
+            } catch (_) {}
+        }
         const searchInput = document.getElementById('guest-search');
         const resultsEl = document.getElementById('guest-search-results');
         const selectedPersonEl = document.getElementById('selected-person');
         const formNotice = document.getElementById('form-notice');
-        const photosInput = document.getElementById('photos');
-        const fileList = document.getElementById('file-list');
         let participants = [];
         let selectedParticipant = null;
 
@@ -258,7 +266,7 @@
                     });
                     const plusOne = group.extraPlusOne;
                     if (plusOne && plusOne.name) {
-                        participants.push({ name: plusOne.name, groupId: group.groupId, personId: 'extraPlusOne', kind: 'plus-one' });
+                        participants.push({ name: plusOne.name, groupId: group.groupId, personId: plusOne.id, kind: 'plus-one' });
                     }
                 });
             } catch (_) {
@@ -308,12 +316,7 @@
             });
         });
 
-        photosInput.addEventListener('change', () => {
-            const names = Array.from(photosInput.files || []).map(file => file.name);
-            fileList.textContent = names.length ? `Seleccionadas: ${names.join(', ')}` : '';
-        });
-
-        document.getElementById('mission-form').addEventListener('submit', event => {
+        document.getElementById('mission-form').addEventListener('submit', async event => {
             event.preventDefault();
             if (!selectedParticipant) {
                 formNotice.innerHTML = '<strong>Selecciona tu nombre de la lista.</strong> Escribe en el buscador y elige el resultado que te corresponde.';
@@ -321,8 +324,54 @@
                 searchInput.focus();
                 return;
             }
-            formNotice.innerHTML = '<strong>¡La receta está lista para la misión!</strong> El formulario todavía no está conectado al sistema de envío, así que no se ha guardado ni enviado. Cuando esté disponible, podrás mandarla desde aquí.';
-            formNotice.classList.add('visible');
+
+            let password = '';
+            try { password = sessionStorage.getItem('ireneNachoGuestAccessPassword') || ''; } catch (_) {}
+            if (!password) {
+                formNotice.innerHTML = '<strong>La sesión de invitado ha caducado.</strong> Vuelve a la invitación, accede con tu contraseña y abre de nuevo la misión.';
+                formNotice.classList.add('visible');
+                return;
+            }
+
+            const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+            const originalText = submitButton.textContent;
+            submitButton.disabled = true;
+            submitButton.textContent = 'Enviando receta...';
+            formNotice.classList.remove('visible');
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        action: 'mission',
+                        password,
+                        groupId: selectedParticipant.groupId,
+                        participantId: selectedParticipant.personId,
+                        participantKind: selectedParticipant.kind,
+                        participantName: selectedParticipant.name,
+                        alias: document.getElementById('recipe-alias').value.trim(),
+                        dishTitle: document.getElementById('dish-title').value.trim(),
+                        story: document.getElementById('story').value.trim(),
+                        ingredients: document.getElementById('ingredients').value.trim()
+                    })
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    throw new Error(result.error || 'No se pudo guardar la receta.');
+                }
+                formNotice.innerHTML = '<strong>¡Receta enviada!</strong> Ya está guardada para el libro de recetas de Nacho. ¡Muchas gracias por participar!';
+                formNotice.classList.add('visible');
+                document.getElementById('mission-form').reset();
+                selectedParticipant = null;
+                selectedPersonEl.classList.remove('visible');
+                resultsEl.innerHTML = '';
+            } catch (error) {
+                formNotice.innerHTML = `<strong>No se pudo enviar la receta.</strong> ${escapeHtml(error.message || 'Comprueba tu conexión e inténtalo de nuevo.')}`;
+                formNotice.classList.add('visible');
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = originalText;
+            }
         });
 
         loadParticipants();
