@@ -444,6 +444,50 @@
         }
         body.valinor-dark #rsvp-reminder-panel h2 { color: #f1f5f9 !important; }
         body.valinor-dark #rsvp-reminder-panel p { color: #cbd5e1 !important; }
+
+        @keyframes missionReveal {
+            from { opacity: 0; transform: translateY(18px) scale(.94); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .mission-reveal { animation: missionReveal .48s cubic-bezier(.2, .8, .2, 1) both; }
+        @keyframes missionGlow {
+            0%, 100% { box-shadow: 0 0 22px rgba(56, 176, 207, .18), 0 25px 80px rgba(0, 0, 0, .35); }
+            50% { box-shadow: 0 0 42px rgba(125, 211, 252, .38), 0 25px 80px rgba(0, 0, 0, .35); }
+        }
+        #secret-mission-panel { animation: missionReveal .48s cubic-bezier(.2, .8, .2, 1) both, missionGlow 3s ease-in-out .5s infinite; }
+        body.valinor-dark #secret-mission-panel { background-color: #112a42 !important; }
+        body:not(.valinor-dark) #secret-mission-panel {
+            background: linear-gradient(145deg, rgba(255, 255, 255, .98), rgba(244, 250, 250, .98)) !important;
+            border-color: rgba(56, 176, 207, .55) !important;
+            color: #263746 !important;
+        }
+        body:not(.valinor-dark) #secret-mission-panel > div:first-child {
+            background: radial-gradient(circle at 50% 0%, rgba(125, 211, 252, .3), transparent 58%) !important;
+        }
+        body:not(.valinor-dark) #secret-mission-panel .mission-trophy {
+            background: rgba(56, 176, 207, .1) !important;
+            border-color: rgba(56, 176, 207, .38) !important;
+            color: #a66b13 !important;
+            box-shadow: 0 0 30px rgba(56, 176, 207, .18) !important;
+        }
+        body:not(.valinor-dark) #secret-mission-panel .mission-kicker { color: #288eb0 !important; }
+        body:not(.valinor-dark) #secret-mission-title { color: #1e3445 !important; }
+        body:not(.valinor-dark) #secret-mission-panel .mission-description { color: #465968 !important; }
+        body:not(.valinor-dark) #secret-mission-panel .mission-close { color: #64748b !important; }
+        body:not(.valinor-dark) #secret-mission-panel .mission-close:hover { color: #1e3445 !important; }
+        body.valinor-dark #secret-mission-panel .mission-description { color: #cbd5e1 !important; }
+        body.valinor-dark #secret-mission-panel .mission-kicker { color: #bae6fd !important; }
+        body.valinor-dark #secret-mission-panel .mission-close { color: #94a3b8 !important; }
+        body.valinor-dark #secret-mission-panel .mission-close:hover { color: #fff !important; }
+        body.valinor-dark #secret-mission-panel .mission-trophy { color: #bae6fd !important; }
+        body:not(.valinor-dark) #secret-mission-entry button {
+            background-color: rgba(255, 255, 255, .92) !important;
+        }
+
+        @media (max-width: 420px) {
+            #nav-logo-centered { display: none !important; }
+            #nav-logo-next-to-back { display: flex !important; }
+        }
     </style>
 </head>
 <body class="embossed-paper-bg bg-day-9 text-[#2c3e50] font-sans antialiased min-h-screen selection:bg-[#38b0cfff] selection:text-white overflow-x-hidden">
@@ -585,7 +629,7 @@
             <h3 class="font-cinzel text-xl font-bold text-slate-900 mb-2">Acceso a la Invitación</h3>
             <p class="text-xs sm:text-sm text-slate-600 mb-2">Introduce la palabra clave del evento para descubrir todos los detalles.</p>
             <p class="text-xs text-[#38b0cfff] bg-[#35a7cc]/10 rounded-lg py-2 px-3 mb-5 font-medium">
-                La encontrarás escrita en la tarjeta física junto con vuestra invitación.
+                La encontrarás escrita en la tarjeta física junto con vuestra invitación. Puedes escribirla con espacios y mayúsculas o minúsculas; no hace falta copiarla exactamente.
             </p>
             
             <form onsubmit="verifyPassword(event)" class="space-y-4">
@@ -1183,12 +1227,19 @@
                             <textarea id="rsvp-group-message" rows="3" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:border-[#38b0cfff] text-sm bg-white" placeholder="Escribe aquí vuestros buenos deseos..."></textarea>
                         </div>
 
-                        <button type="submit" id="rsvp-submit-btn" class="w-full mt-2 bg-[#38b0cfff] hover:bg-[#155d96] text-white font-cinzel tracking-widest text-sm py-4 rounded-xl shadow-md transition-colors">
+                        <button type="submit" id="rsvp-submit-btn" class="w-full h-14 mt-2 bg-[#38b0cfff] hover:bg-[#155d96] text-white font-cinzel tracking-widest text-sm rounded-xl shadow-md transition-colors">
                             Guardar Confirmación
                         </button>
                     </form>
 
                 </div>
+            </div>
+
+            <!-- Acceso persistente a la misión, disponible tras confirmar al menos una asistencia -->
+            <div id="secret-mission-entry" class="hidden max-w-3xl mx-auto -mt-8 mb-14 text-center">
+                <button type="button" onclick="openSecretMission()" class="inline-flex items-center gap-2.5 rounded-full border border-[#35a7cc] bg-white px-6 py-3 font-cinzel text-xs tracking-widest text-[#288eb0] shadow-md transition-all hover:-translate-y-0.5 hover:bg-[#35a7cc] hover:text-white">
+                    <span aria-hidden="true">✦</span> Misión secreta
+                </button>
             </div>
 
             <!-- EMBLEMA DE LA ESPADA CON ANILLO GIRATORIO (Fuera de Nuestra Historia, tras Asistencia) -->
@@ -1272,7 +1323,7 @@
                             </div>
                             <h3 class="font-cinzel text-lg sm:text-xl font-bold text-slate-900 mb-2">Regalos</h3>
                             <p class="text-sm text-slate-600 leading-relaxed mb-3">
-                                Vuestra compañía en este viaje es nuestro mejor regalo. Si aun así queréis ayudarnos a financiar nuestra próxima gran aventura (y algún que otro capricho en Japón), podéis hacerlo aquí:
+                                Vuestra compañía en este viaje es nuestro mejor regalo. Si aun así queréis ayudarnos a financiar nuestra próxima gran aventura (y algún que otro capricho en *****ón), podéis hacerlo aquí:
                             </p>
                             <div class="bg-[#fcfbf9] px-3.5 py-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
                                 <span id="iban-text" class="font-mono text-xs sm:text-sm text-slate-700 select-all">ES00 0000 0000 00 0000000000</span>
@@ -1341,12 +1392,14 @@
         let rsvpReminderTimer = null;
         let rsvpReminderDismissed = false;
         let rsvpVisitRegistered = false;
+        let missionPopupPending = false;
 
         function toggleThemeAndRunes() {
             isDarkMode = !isDarkMode;
             runesTranslated = isDarkMode;
 
             document.body.classList.toggle('valinor-dark', isDarkMode);
+            try { sessionStorage.setItem('ireneNachoDarkMode', String(isDarkMode)); } catch (_) {}
 
             document.querySelectorAll('.theme-icon-moon').forEach(el => {
                 el.classList.toggle('hidden', isDarkMode);
@@ -1363,6 +1416,17 @@
                 transEl.classList.toggle('invisible', !runesTranslated);
             }
         }
+
+        (function restoreThemePreference() {
+            try { isDarkMode = sessionStorage.getItem('ireneNachoDarkMode') === 'true'; } catch (_) {}
+            runesTranslated = isDarkMode;
+            document.body.classList.toggle('valinor-dark', isDarkMode);
+            document.querySelectorAll('.theme-icon-moon').forEach(el => el.classList.toggle('hidden', isDarkMode));
+            document.querySelectorAll('.theme-icon-sun').forEach(el => el.classList.toggle('hidden', !isDarkMode));
+            document.getElementById('rune-text')?.classList.toggle('invisible', isDarkMode);
+            document.getElementById('translated-text')?.classList.toggle('invisible', !isDarkMode);
+        })();
+
 
         function initStoryMapRiver() {
             const mainRiver = document.getElementById('river-continuous-main');
@@ -2096,6 +2160,11 @@
                     return;
                 }
                 guestAccessPassword = inputVal;
+                try {
+                    sessionStorage.setItem('ireneNachoGuestGroups', JSON.stringify(guestGroups));
+                    sessionStorage.setItem('ireneNachoGuestAccessPassword', inputVal);
+                } catch (_) {}
+                syncSecretMissionEntry();
                 closePasswordModal();
                 showFullWebsite();
             } catch (err) {
@@ -2117,7 +2186,10 @@
                 fullWebsite.classList.remove('hidden');
                 setTimeout(() => {
                     fullWebsite.style.opacity = '1';
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    const targetId = window.location.hash.slice(1);
+                    const target = targetId ? document.getElementById(decodeURIComponent(targetId)) : null;
+                    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    else window.scrollTo({ top: 0, behavior: 'smooth' });
                     if (updateRiverFn) updateRiverFn();
                     startRsvpReminderTracking();
                 }, 50);
@@ -2731,6 +2803,53 @@
         function closeRsvpBottomSheet(event) {
             if (event && event.target !== event.currentTarget) return;
             document.getElementById('rsvp-bottom-sheet')?.classList.add('hidden');
+            if (missionPopupPending) {
+                missionPopupPending = false;
+                setTimeout(openSecretMission, 220);
+            }
+        }
+
+        function syncSecretMissionEntry() {
+            let unlocked = false;
+            try {
+                unlocked = localStorage.getItem('ireneNachoSecretMissionUnlocked') === 'true';
+            } catch (_) {}
+            document.getElementById('secret-mission-entry')?.classList.toggle('hidden', !unlocked);
+        }
+
+        function playMissionUnlockSound() {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            try {
+                const audioContext = new AudioContextClass();
+                const now = audioContext.currentTime;
+                [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
+                    const start = now + index * 0.11;
+                    const oscillator = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    oscillator.type = 'triangle';
+                    oscillator.frequency.setValueAtTime(frequency, start);
+                    gain.gain.setValueAtTime(0.0001, start);
+                    gain.gain.exponentialRampToValueAtTime(0.14, start + 0.025);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.42);
+                    oscillator.connect(gain);
+                    gain.connect(audioContext.destination);
+                    oscillator.start(start);
+                    oscillator.stop(start + 0.44);
+                });
+                setTimeout(() => audioContext.close().catch(() => {}), 1000);
+            } catch (_) {}
+        }
+
+        function openSecretMission() {
+            const modal = document.getElementById('secret-mission-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            playMissionUnlockSound();
+        }
+
+        function closeSecretMission() {
+            document.getElementById('secret-mission-modal')?.classList.add('hidden');
         }
 
         function openRsvpBottomSheet({ anyYes, anyNo, isPlural }) {
@@ -2760,7 +2879,7 @@
                 feedbackBox.className = 'p-4 rounded-xl text-center text-sm font-medium border bg-[#f2f6f9] border-[#c4d6e3] text-[#2c4a63]';
                 feedbackBox.textContent = isPlural
                     ? '¡Gracias por avisarnos! Hemos guardado quiénes podréis venir y quiénes no. Echaremos de menos a quienes falten y celebraremos por todo lo alto con los que vengáis.'
-                    : '¡Gracias por avisarnos! Hemos guardado tu respuesta. Echaremos de menos que no puedas venir y celebraremos por todo lo alto contigo si finalmente vienes.';
+                    : '¡Gracias por avisarnos! Hemos guardado tu respuesta. Te echaremos de menos el gran día. ¡Si cambias de opinión puedes volver a editarlo antes de la fecha límite!';
             } else {
                 iconBox.className = 'w-12 h-12 rounded-full mx-auto flex items-center justify-center border bg-slate-100 border-slate-300 text-slate-700';
                 iconBox.innerHTML = '<svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>';
@@ -2826,7 +2945,7 @@
                 const message = showHobbitonMessage
                     ? 'Enviando a Hobbitón...'
                     : `Guardando ${pendingGuestCount > 1 ? 'vuestra' : 'tu'} confirmación...`;
-                submitBtn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><span class="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin" aria-hidden="true"></span><span>${message}</span></span>`;
+                submitBtn.innerHTML = `<span class="inline-flex w-full min-w-0 items-center justify-center gap-2 px-2"><span class="h-4 w-4 shrink-0 rounded-full border-2 border-white/30 border-t-white animate-spin" aria-hidden="true"></span><span class="min-w-0 flex-1 truncate whitespace-nowrap text-center text-[clamp(0.625rem,2.8vw,0.875rem)] leading-none">${message}</span></span>`;
                 showHobbitonMessage = !showHobbitonMessage;
             }
 
@@ -2868,8 +2987,16 @@
                 const anyNo = allStatuses.includes('no');
                 const isPlural = allStatuses.length > 1;
 
+                if (anyYes) {
+                    try { localStorage.setItem('ireneNachoSecretMissionUnlocked', 'true'); } catch (_) {}
+                }
+                syncSecretMissionEntry();
+                if (anyYes) missionPopupPending = true;
+
                 try {
                     await loadGuestsFromSheet(guestAccessPassword);
+                    try { sessionStorage.setItem('ireneNachoGuestGroups', JSON.stringify(guestGroups)); } catch (_) {}
+                    syncSecretMissionEntry();
                     selectGroup(group.groupId);
                 } catch (err) {
                     console.error('Error al actualizar la lista de invitados:', err);
@@ -2930,6 +3057,21 @@
         }
         */
 
+        syncSecretMissionEntry();
+
+        (function restoreDetailedInvitationFromMission() {
+            if (window.location.hash !== '#sec-rsvp') return;
+            try {
+                const savedPassword = sessionStorage.getItem('ireneNachoGuestAccessPassword');
+                const savedGroups = JSON.parse(sessionStorage.getItem('ireneNachoGuestGroups') || '[]');
+                if (!savedPassword || !Array.isArray(savedGroups) || savedGroups.length === 0) return;
+                guestAccessPassword = savedPassword;
+                guestGroups = savedGroups;
+                syncSecretMissionEntry();
+                showFullWebsite();
+            } catch (_) {}
+        })();
+
         function copyIban() {
             const iban = document.getElementById('iban-text').textContent.trim();
             const btn = document.getElementById('copy-iban-btn');
@@ -2957,6 +3099,23 @@
                 <button type="button" onclick="goToRsvpForm()" class="w-full py-3.5 rounded-xl bg-[#35a7cc] hover:bg-[#288eb0] text-white font-cinzel text-xs sm:text-sm tracking-wider shadow-md transition-colors">Sí, voy a rellenarlo ahora</button>
                 <button type="button" onclick="remindAboutRsvpLater()" class="w-full py-3 rounded-xl border border-[#35a7cc] text-[#288eb0] hover:bg-[#35a7cc]/10 font-cinzel text-xs tracking-wider transition-colors">Avísame más tarde</button>
                 <button type="button" onclick="closeRsvpReminder()" class="w-full py-3 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 font-cinzel text-xs tracking-wider transition-colors">Ya lo rellené antes / Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popup de misión secreta desbloqueado al confirmar una asistencia -->
+    <div id="secret-mission-modal" onclick="if(event.target === this) closeSecretMission()" class="hidden fixed inset-0 z-[120] bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="secret-mission-title">
+        <div id="secret-mission-panel" class="mission-reveal relative w-full max-w-lg overflow-hidden rounded-3xl border border-sky-200/50 bg-[#10283d] p-7 sm:p-10 text-center shadow-2xl">
+            <div class="pointer-events-none absolute inset-0 opacity-30" aria-hidden="true" style="background: radial-gradient(circle at 50% 0%, rgba(125,211,252,.55), transparent 55%);"></div>
+            <div class="relative">
+                <div class="mission-trophy mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-sky-200/50 bg-sky-300/10 text-4xl text-sky-200 shadow-[0_0_30px_rgba(125,211,252,0.3)]" aria-hidden="true">🏆</div>
+                 <p class="mission-kicker mb-2 font-cinzel text-[10px] tracking-[0.28em] text-sky-200/80 uppercase">Logro desbloqueado</p>
+                 <h2 id="secret-mission-title" class="font-cinzel text-xl sm:text-2xl font-bold leading-tight text-white">¡Has desbloqueado una misión secreta!</h2>
+                 <p class="mission-description mx-auto mt-4 max-w-md font-fell text-base sm:text-lg leading-relaxed text-slate-200">Estamos preparando un detalle sorpresa de parte de todos para darle a Nacho el día de la boda, y necesitamos tu espada... o bueno, tu colaboración. No hay que gastar nada y cualquiera puede hacerlo; ¡entra a descubrir en qué consiste!</p>
+                 <a href="mision.html" class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-cyan-500 px-6 py-3.5 font-cinzel text-xs sm:text-sm font-bold tracking-widest text-slate-950 shadow-lg transition hover:-translate-y-0.5 hover:brightness-110">
+                     Descubrir la misión <span aria-hidden="true">→</span>
+                 </a>
+                 <button type="button" onclick="closeSecretMission()" class="mission-close mt-3 px-4 py-2 font-cinzel text-[11px] tracking-wider text-slate-400 underline decoration-slate-500 underline-offset-4 transition hover:text-white">Cerrar</button>
             </div>
         </div>
     </div>
