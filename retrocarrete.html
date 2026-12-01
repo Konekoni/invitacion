@@ -144,12 +144,16 @@
         .gallery-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
         .gallery-heading { margin: 0; color: var(--accent-strong); font: 600 18px 'Cinzel',serif; }
         .gallery-back { min-height: 36px; padding: 7px 11px; border: 1px solid var(--border-subtle); border-radius: 999px; color: var(--text-main); background: var(--card-bg); font-size: 10px; cursor: pointer; }
-        .gallery-countdown { display: none; }
-        .gallery-countdown-units { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
-        .gallery-countdown-unit { padding: 9px 5px; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-app); }
-        .gallery-countdown-unit strong { display: block; color: var(--accent-strong); font: 600 23px 'Cinzel',serif; }
-        .gallery-countdown-unit span, .gallery-countdown-date { display: block; margin-top: 5px; color: var(--text-muted); font-size: 10px; line-height: 1.5; }
-        .gallery-summary { margin: 12px 2px 8px; color: var(--text-muted); font-size: 11px; line-height: 1.6; }
+        .gallery-countdown { margin: 0 0 10px; text-align: center; }
+        .gallery-countdown[hidden] { display: none; }
+        .gallery-countdown-units { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; max-width: 310px; margin: 0 auto; }
+        .gallery-countdown-unit { padding: 7px 5px; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-app); }
+        .gallery-countdown-unit strong { display: block; color: var(--accent-strong); font: 600 20px 'Cinzel',serif; }
+        .gallery-countdown-unit span, .gallery-countdown-date { display: block; margin-top: 4px; color: var(--text-muted); font-size: 9px; line-height: 1.4; }
+        .gallery-summary { margin: 0 2px 8px; color: var(--text-muted); font-size: 11px; line-height: 1.6; }
+        .gallery-page:not(.revealed) .polaroid-image { filter: blur(12px); transform: scale(1.08); }
+        .gallery-page:not(.revealed) .polaroid-caption { filter: blur(5px); user-select: none; }
+        .gallery-page:not(.revealed) .like-button { display: none; }
         .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 145px), 1fr)); align-items: start; gap: clamp(6px, 2vw, 14px); padding-bottom: 16px; }
         .gallery-card { min-width: 0; container-type: inline-size; }
         .polaroid { display: flex; flex-direction: column; width: 100%; max-width: 340px; min-width: 0; min-height: 0; aspect-ratio: 5 / 6; margin: 0 auto; padding: clamp(5px, 4cqi, 18px) clamp(5px, 4cqi, 18px) clamp(7px, 5cqi, 22px); overflow: hidden; border: 1px solid #e8e1d4; color: #514b40; background: #fffefa; box-shadow: 0 5px 14px rgba(30,25,15,.1); }
@@ -304,6 +308,14 @@
         <section id="step-gallery" class="gallery-page" aria-labelledby="gallery-title" hidden>
             <div class="gallery-head"><h2 id="gallery-title" class="gallery-heading">Galería</h2><label>Ordenar por <select id="gallery-sort"><option value="recent">Fecha</option><option value="likes">Likes</option></select></label></div>
             <p id="gallery-summary" class="gallery-summary" role="status" aria-live="polite">Cargando las fotos…</p>
+            <section id="gallery-countdown" class="gallery-countdown" aria-label="Cuenta atrás para el revelado" hidden>
+                <div class="gallery-countdown-units" aria-live="off">
+                    <div class="gallery-countdown-unit"><strong id="countdown-hours">00</strong><span>horas</span></div>
+                    <div class="gallery-countdown-unit"><strong id="countdown-minutes">00</strong><span>minutos</span></div>
+                    <div class="gallery-countdown-unit"><strong id="countdown-seconds">00</strong><span>segundos</span></div>
+                </div>
+                <span id="gallery-countdown-date" class="gallery-countdown-date"></span>
+            </section>
             <div id="gallery-grid" class="gallery-grid"></div>
         </section>
     </main>
@@ -390,7 +402,7 @@
         let selectedFilter = 'classic';
                  let galleryCountdownTimer = null;
          let galleryRefreshTimer = null;
-         const REVEAL_AT = new Date(2026, 11, 1, 9, 0, 0);
+         const REVEAL_AT = new Date(2026, 11, 2, 9, 0, 0);
         let galleryPhotos = [];
         let gallerySort = 'recent';
         let currentLightboxPhoto = null;
@@ -570,13 +582,15 @@
         }
         document.getElementById('view-gallery').addEventListener('click', toggleGalleryView);
         document.getElementById('drawer-gallery').addEventListener('click', toggleGalleryView);
-        function closeGallery() {
+                 function closeGallery() {
             stepGallery.hidden = true;
             if (selectedPerson) stepCamera.hidden = false;
             else stepSearch.hidden = false;
             document.getElementById('view-gallery').textContent = 'Ver reveladas';
             if (galleryRefreshTimer) clearInterval(galleryRefreshTimer);
+            if (galleryCountdownTimer) clearInterval(galleryCountdownTimer);
             galleryRefreshTimer = null;
+            galleryCountdownTimer = null;
          }
          function getLikedPhotos() {
             try { return new Set(JSON.parse(localStorage.getItem(LIKED_PHOTOS_KEY) || '[]')); } catch (_) { return new Set(); }
@@ -586,8 +600,10 @@
         }
         function driveThumbnailUrl(fileId) { return `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w800`; }
         function driveDownloadUrl(fileId) { return `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`; }
-        function renderGallery() {
+                 function renderGallery() {
             const grid = document.getElementById('gallery-grid');
+            const isRevealed = Date.now() >= REVEAL_AT.getTime();
+            stepGallery.classList.toggle('revealed', isRevealed);
             if (!galleryPhotos.length) {
                 grid.innerHTML = '<div class="gallery-empty">Cuando alguien suba una foto, aparecerá aquí.</div>';
                 return;
@@ -599,12 +615,15 @@
                 const photoIndex = galleryPhotos.indexOf(photo);
                 const liked = getLikedPhotos().has(String(photo.fileId));
                 const name = photo.guestName || photo.name || 'Invitado';
-                const authorDate = `${name}${photo.createdAt ? ` · ${photo.createdAt}` : ''}`;
+                const rawDate = photo.createdAt || photo.timestamp || '';
+                const dateLabel = photo.createdAt || (rawDate ? new Intl.DateTimeFormat('es-ES', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(rawDate)) : '');
+                const authorDate = `${name}${dateLabel ? ` · ${dateLabel}` : ''}`;
+                const likeControl = isRevealed ? `<button class="like-button" type="button" data-like-index="${photoIndex}" aria-label="${liked ? 'Quitar me gusta' : 'Me gusta'}" aria-pressed="${liked ? 'true' : 'false'}">${liked ? '♥' : '♡'} <span>${Number(photo.likes) || 0}</span></button>` : '';
                 return `<article class="gallery-card" data-gallery-card="${photoIndex}"><div class="polaroid">
-                    <button class="gallery-card-button" type="button" data-photo-index="${photoIndex}" aria-label="Ver foto de ${escapeHtml(name)}" ${Date.now() < REVEAL_AT.getTime() ? 'disabled' : ''}>
+                    <button class="gallery-card-button" type="button" data-photo-index="${photoIndex}" aria-label="Ver foto de ${escapeHtml(name)}" ${isRevealed ? '' : 'disabled'}>
                         <div class="polaroid-frame"><span class="polaroid-loading">Revelando…</span><img class="polaroid-image" src="${driveThumbnailUrl(photo.fileId)}" alt="Foto de ${escapeHtml(name)}" loading="lazy" decoding="async"></div>
                     </button>
-                    <div class="polaroid-meta"><span class="polaroid-author">${escapeHtml(authorDate)}</span><button class="like-button" type="button" data-like-index="${photoIndex}" aria-label="${liked ? 'Quitar me gusta' : 'Me gusta'}" aria-pressed="${liked ? 'true' : 'false'}">${liked ? '♥' : '♡'} <span>${Number(photo.likes) || 0}</span></button></div>
+                    <div class="polaroid-meta"><span class="polaroid-author">${escapeHtml(authorDate)}</span>${likeControl}</div>
                     <p class="polaroid-caption">${escapeHtml(photo.caption || '')}</p>
                 </div></article>`;
             }).join('');
@@ -668,7 +687,25 @@
                  syncPhotoLikeButtons(photo);
              }
         }
-        async function openGallery() {
+                 function updateGalleryCountdown() {
+            const countdown = document.getElementById('gallery-countdown');
+            const remaining = REVEAL_AT.getTime() - Date.now();
+            const isRevealed = remaining <= 0;
+            stepGallery.classList.toggle('revealed', isRevealed);
+            countdown.hidden = isRevealed;
+            if (isRevealed) {
+                if (galleryCountdownTimer) clearInterval(galleryCountdownTimer);
+                galleryCountdownTimer = null;
+                renderGallery();
+                return;
+            }
+            const totalSeconds = Math.floor(remaining / 1000);
+            document.getElementById('countdown-hours').textContent = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+            document.getElementById('countdown-minutes').textContent = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+            document.getElementById('countdown-seconds').textContent = String(totalSeconds % 60).padStart(2, '0');
+            document.getElementById('gallery-countdown-date').textContent = `Las fotos se revelan el ${new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeStyle: 'short' }).format(REVEAL_AT)}.`;
+         }
+         async function openGallery() {
             stepSearch.hidden = true;
             stepCamera.hidden = true;
             stepGallery.hidden = false;
@@ -678,8 +715,10 @@
             summary.textContent = 'Cargando las fotos…';
             grid.innerHTML = '';
             if (galleryRefreshTimer) clearInterval(galleryRefreshTimer);
+            if (galleryCountdownTimer) clearInterval(galleryCountdownTimer);
             galleryRefreshTimer = setInterval(refreshGalleryLikes, 120000);
-             stepGallery.classList.toggle('revealed', Date.now() >= REVEAL_AT.getTime());
+            updateGalleryCountdown();
+            galleryCountdownTimer = setInterval(updateGalleryCountdown, 1000);
             try {
                 const response = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'retrocarrete_gallery' }) });
                 if (!response.ok) throw new Error('No se pudo conectar con la galería.');
