@@ -82,9 +82,12 @@
         .frame-guides::before,.frame-guides::after { position: absolute; content: ''; background: rgba(255,255,255,.34); }
         .frame-guides::before { top: 0; bottom: 0; left: 50%; width: 1px; }
         .frame-guides::after { top: 50%; right: 0; left: 0; height: 1px; }
-        .camera-placeholder { position: absolute; inset: 0; display: grid; place-content: center; gap: 9px; padding: 25px; color: rgba(255,255,255,.86); text-align: center; font: italic 19px/1.35 'Cormorant Garamond',serif; }
+        .camera-placeholder { position: absolute; z-index: 4; inset: 0; display: grid; align-content: center; justify-items: center; gap: 9px; padding: 25px; color: rgba(255,255,255,.86); text-align: center; font: italic 19px/1.35 'Cormorant Garamond',serif; }
         .camera-placeholder small { color: rgba(255,255,255,.68); font: 10px/1.5 'Montserrat',sans-serif; }
         .camera-placeholder[hidden] { display: none; }
+        .activate-camera { min-height: 40px; margin-top: 5px; padding: 9px 15px; border: 1px solid rgba(255,255,255,.65); border-radius: 999px; color: #fff; background: rgba(255,255,255,.14); font-size: 11px; font-weight: 600; cursor: pointer; }
+        .activate-camera:hover,.activate-camera:focus-visible { background: rgba(255,255,255,.24); }
+        .camera-switch-button[hidden] { display: none !important; }
         .flash-layer { position: absolute; z-index: 40; inset: 0; opacity: 0; background: #fff; pointer-events: none; }
         .flash-layer.flash-run { animation: screenFlash .45s ease-out both; }
         @keyframes screenFlash { 0% { opacity: .88; } 100% { opacity: 0; } }
@@ -182,7 +185,7 @@
             <div id="camera-frame" class="camera-frame">
                 <video id="camera-video" autoplay muted playsinline aria-label="Vista en directo de la cámara" hidden></video>
                 <img id="preview-image" class="preview-image" alt="Vista previa de la foto" hidden>
-                <div id="camera-placeholder" class="camera-placeholder"><span>Preparando la cámara…</span><small>Permite el acceso a la cámara o elige una foto de tu galería.</small></div>
+                <div id="camera-placeholder" class="camera-placeholder"><span id="camera-placeholder-title">La cámara está apagada</span><small id="camera-placeholder-help">Actívala cuando quieras; también puedes elegir una foto de tu galería.</small><button id="activate-camera" class="activate-camera" type="button">Activar cámara</button></div>
                 <div class="frame-guides" aria-hidden="true"></div>
                 <div id="flash-layer" class="flash-layer" aria-hidden="true"></div>
             </div>
@@ -190,7 +193,7 @@
                 <button class="filter-option" type="button" data-filter="classic" aria-pressed="true">Clásico</button>
                 <button class="filter-option" type="button" data-filter="vintage" aria-pressed="false">Vintage</button>
                 <button class="filter-option" type="button" data-filter="bw" aria-pressed="false">Blanco y negro</button>
-                <button id="camera-switch" class="filter-option camera-switch-button" type="button" aria-label="Cambiar a cámara frontal" title="Cambiar a cámara frontal">↻</button>
+                <button id="camera-switch" class="filter-option camera-switch-button" type="button" aria-label="Cambiar a cámara frontal" title="Cambiar a cámara frontal" hidden>↻</button>
             </div>
             <p id="camera-status" class="camera-status" role="status" aria-live="polite">La imagen se ajustará al formato cuadrado.</p>
             <div id="capture-controls" class="capture-controls">
@@ -200,7 +203,6 @@
                     </label>
                     <input id="gallery-input" class="file-input" type="file" accept="image/*">
                     <button id="shutter-button" class="shutter-circle" type="button" aria-label="Hacer una foto"></button>
-                    <button id="camera-switch" class="filter-option camera-switch-button" type="button" aria-label="Cambiar a cámara frontal" title="Cambiar a cámara frontal">↻</button>
                 </div>
             </div>
             <div class="counter" aria-label="Disparos restantes"><span id="shots-left" class="counter-number">10</span><span class="counter-label">/ 10 disparos</span></div>
@@ -232,6 +234,9 @@
         const searchMessage = document.getElementById('search-message');
         const cameraVideo = document.getElementById('camera-video');
         const cameraPlaceholder = document.getElementById('camera-placeholder');
+        const cameraPlaceholderTitle = document.getElementById('camera-placeholder-title');
+        const cameraPlaceholderHelp = document.getElementById('camera-placeholder-help');
+        const activateCameraButton = document.getElementById('activate-camera');
         const previewImage = document.getElementById('preview-image');
         const cameraStatus = document.getElementById('camera-status');
         const cameraNotice = document.getElementById('camera-notice');
@@ -287,8 +292,8 @@
         function normalize(value) {
             return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
         }
-        function shotStorageKey(person) {
-            return `ireneNachoRetrocarreteShots:${person.groupId}:${person.kind}:${person.personId}`;
+        function shotStorageKey() {
+            return 'ireneNachoRetrocarreteShots:device';
         }
         function getUsedShots(person) {
             try { return Math.min(TOTAL_SHOTS, Math.max(0, Number(localStorage.getItem(shotStorageKey(person))) || 0)); } catch (_) { return 0; }
@@ -311,28 +316,73 @@
             cameraStream = null;
             cameraVideo.srcObject = null;
         }
-        async function startCamera() {
+        function setCameraPrompt(title, help, buttonText = 'Activar cámara') {
+            cameraPlaceholderTitle.textContent = title;
+            cameraPlaceholderHelp.textContent = help;
+            activateCameraButton.textContent = buttonText;
+            cameraPlaceholder.hidden = false;
+            activateCameraButton.hidden = false;
+        }
+        function cameraErrorMessage(error) {
+            if (error && ['NotAllowedError', 'PermissionDeniedError', 'SecurityError'].includes(error.name)) {
+                return 'El permiso de cámara está bloqueado. Actívalo en los ajustes del sitio o abre este enlace en Chrome o Safari; algunos navegadores internos de Instagram o WhatsApp no permiten usar la cámara.';
+            }
+            return 'No se pudo abrir esa cámara. Comprueba que esté disponible y que ninguna otra aplicación la esté usando. También puedes elegir una foto de la galería.';
+        }
+        async function updateCameraAvailability() {
+            const switchButton = document.getElementById('camera-switch');
+            try {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const cameraCount = devices.filter(device => device.kind === 'videoinput').length;
+                switchButton.hidden = cameraCount < 2;
+                switchButton.disabled = cameraCount < 2 || uploadInProgress;
+            } catch (_) {
+                switchButton.hidden = true;
+            }
+        }
+        async function startCamera(isSwitch = false) {
             stopCamera();
             cameraVideo.hidden = true;
-            cameraPlaceholder.hidden = false;
             if (selectedBlob) return;
+            setCameraPrompt('La cámara está apagada', 'Actívala cuando quieras; también puedes elegir una foto de tu galería.', 'Activar cámara');
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                cameraPlaceholder.innerHTML = '<span>La cámara no está disponible aquí</span><small>Elige una foto de la galería para continuar.</small>';
-                cameraStatus.textContent = 'No se pudo abrir la cámara. Puedes elegir una imagen de la galería.';
+                const message = 'Este navegador no ofrece acceso a la cámara. Abre el enlace en Chrome o Safari; puedes seguir usando la galería.';
+                setCameraPrompt('La cámara no está disponible', message, 'Intentar de nuevo');
+                cameraStatus.textContent = message;
+                showCameraNotice(message, true);
                 return;
             }
             try {
-                cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: currentFacingMode } }, audio: false });
-                cameraVideo.srcObject = cameraStream;
+                let stream;
+                let usedFallback = false;
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: currentFacingMode } }, audio: false });
+                } catch (error) {
+                    if (!isSwitch) throw error;
+                    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                    usedFallback = true;
+                }
+                cameraStream = stream;
+                cameraVideo.srcObject = stream;
                 await cameraVideo.play();
                 cameraVideo.hidden = false;
                 cameraPlaceholder.hidden = true;
+                activateCameraButton.hidden = true;
+                const actualFacing = stream.getVideoTracks()[0]?.getSettings?.().facingMode;
+                if (actualFacing === 'user' || actualFacing === 'environment') currentFacingMode = actualFacing;
+                await updateCameraAvailability();
                 cameraStatus.textContent = 'Encuadra tu foto y pulsa el disparador.';
-            } catch (_) {
-                cameraPlaceholder.innerHTML = '<span>Activa el acceso a la cámara</span><small>También puedes elegir una foto de tu galería.</small>';
-                cameraStatus.textContent = 'No se pudo acceder a la cámara. Comprueba los permisos o usa la galería.';
+                if (usedFallback) showCameraNotice('La cámara seleccionada no está disponible; se ha conectado la cámara disponible en el dispositivo.');
+                else clearCameraNotice();
+            } catch (error) {
+                const message = cameraErrorMessage(error);
+                setCameraPrompt('No se pudo activar la cámara', message, 'Intentar de nuevo');
+                cameraStatus.textContent = 'La cámara no está activa. Puedes intentarlo de nuevo o elegir una foto de la galería.';
+                showCameraNotice(message, true);
+                await updateCameraAvailability();
             }
         }
+        activateCameraButton.addEventListener('click', () => startCamera());
         function showCameraStep(person) {
             selectedPerson = person;
             document.getElementById('person-name').textContent = `${person.name}${person.kind === 'plus-one' ? ' · acompañante' : ''}`;
@@ -341,7 +391,6 @@
             clearCameraNotice();
             resetReview();
             updateCounter();
-            startCamera();
         }
         function showSearchStep() {
             stopCamera();
@@ -360,13 +409,16 @@
             showCameraStep(person);
         }
         document.getElementById('change-person').addEventListener('click', showSearchStep);
-        document.getElementById('camera-switch').addEventListener('click', () => {
+        document.getElementById('camera-switch').addEventListener('click', async () => {
+            if (!selectedPerson || selectedBlob || uploadInProgress) return;
+            const previousFacing = currentFacingMode;
             currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
             const cameraSwitch = document.getElementById('camera-switch');
-            const nextCamera = currentFacingMode === 'environment' ? 'frontal' : 'trasera';
+            const nextCamera = currentFacingMode === 'environment' ? 'trasera' : 'frontal';
             cameraSwitch.setAttribute('aria-label', `Cambiar a cámara ${nextCamera}`);
             cameraSwitch.title = `Cambiar a cámara ${nextCamera}`;
-            if (selectedPerson && !selectedBlob) startCamera();
+            await startCamera(true);
+            if (!cameraStream) currentFacingMode = previousFacing;
         });
         function renderMatches() {
             const query = normalize(searchInput.value);
@@ -416,7 +468,11 @@
             filterOptions.forEach(option => { option.disabled = false; });
             if (previewUrl) URL.revokeObjectURL(previewUrl);
             previewUrl = '';
-            if (selectedPerson && getUsedShots(selectedPerson) < TOTAL_SHOTS) startCamera();
+            if (selectedPerson && getUsedShots(selectedPerson) < TOTAL_SHOTS) {
+                cameraVideo.hidden = !cameraStream;
+                cameraPlaceholder.hidden = Boolean(cameraStream);
+                activateCameraButton.hidden = Boolean(cameraStream);
+            }
         }
         async function setReviewPhoto(blob) {
             if (previewUrl) URL.revokeObjectURL(previewUrl);
