@@ -909,6 +909,46 @@
         function canvasToJpeg(canvas, quality) {
             return new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
         }
+        function applyCanvasFilter(canvas, filter) {
+            if (filter === 'classic') return;
+            const context = canvas.getContext('2d', { willReadFrequently: true });
+            if (!context) throw new Error('No se pudo aplicar el filtro en este dispositivo.');
+            let pixels;
+            try {
+                pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+            } catch (_) {
+                throw new Error('No se pudo aplicar el filtro a la foto. Inténtalo de nuevo.');
+            }
+            const data = pixels.data;
+            const clamp = value => Math.max(0, Math.min(255, value));
+            for (let i = 0; i < data.length; i += 4) {
+                let red = data[i];
+                let green = data[i + 1];
+                let blue = data[i + 2];
+                if (filter === 'bw') {
+                    const gray = red * .2126 + green * .7152 + blue * .0722;
+                    red = green = blue = (gray - 128) * 1.18 + 128;
+                    red *= .98;
+                    green *= .98;
+                    blue *= .98;
+                } else if (filter === 'vintage') {
+                    const sepiaRed = red * .393 + green * .769 + blue * .189;
+                    const sepiaGreen = red * .349 + green * .686 + blue * .168;
+                    const sepiaBlue = red * .272 + green * .534 + blue * .131;
+                    red += (sepiaRed - red) * .42;
+                    green += (sepiaGreen - green) * .42;
+                    blue += (sepiaBlue - blue) * .42;
+                    const gray = red * .299 + green * .587 + blue * .114;
+                    red = (gray + (red - gray) * 1.18 - 128) * 1.06 + 128;
+                    green = (gray + (green - gray) * 1.18 - 128) * 1.06 + 128;
+                    blue = (gray + (blue - gray) * 1.18 - 128) * 1.06 + 128;
+                }
+                data[i] = clamp(red);
+                data[i + 1] = clamp(green);
+                data[i + 2] = clamp(blue);
+            }
+            context.putImageData(pixels, 0, 0);
+        }
         function squareCanvasFromSource(source, width, height, filter = selectedFilter, mirror = isImageMirrored()) {
             const side = Math.min(width, height);
             const sx = Math.floor((width - side) / 2);
@@ -919,13 +959,13 @@
             canvas.height = out;
             const context = canvas.getContext('2d', { alpha: false });
             if (!context) throw new Error('No se pudo preparar la imagen en este dispositivo.');
-            context.filter = filterCanvasEffects[filter] || 'none';
+            context.filter = 'none';
             if (mirror) {
                 context.translate(out, 0);
                 context.scale(-1, 1);
             }
             context.drawImage(source, sx, sy, side, side, 0, 0, out, out);
-            context.filter = 'none';
+            applyCanvasFilter(canvas, filter);
             return canvas;
         }
         async function compressImage(image) {
