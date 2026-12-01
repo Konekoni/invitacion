@@ -1323,10 +1323,10 @@
                             </div>
                             <h3 class="font-cinzel text-lg sm:text-xl font-bold text-slate-900 mb-2">Regalos</h3>
                             <p class="text-sm text-slate-600 leading-relaxed mb-3">
-                                Vuestra compañía en este viaje es nuestro mejor regalo. Si aun así queréis ayudarnos a financiar nuestra próxima gran aventura (y algún que otro capricho en *****ón), podéis hacerlo aquí:
+                                Vuestra compañía en este viaje es nuestro mejor regalo. Si aun así queréis ayudarnos a financiar nuestra próxima gran aventura (y algún que otro capricho de merchandising), podéis hacerlo aquí:
                             </p>
                             <div class="bg-[#fcfbf9] px-3.5 py-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
-                                <span id="iban-text" class="font-mono text-xs sm:text-sm text-slate-700 select-all">ES00 0000 0000 00 0000000000</span>
+                                <span id="iban-text" class="font-mono text-xs sm:text-sm text-slate-700 select-all">Disponible tras acceder a la invitación</span>
                                 <button type="button" onclick="copyIban()" id="copy-iban-btn" class="text-xs font-cinzel font-bold text-[#38b0cfff] hover:text-[#155d96] px-2.5 py-1 rounded-lg bg-[#38b0cfff]/10 transition-colors shrink-0">
                                     Copiar
                                 </button>
@@ -2557,16 +2557,26 @@
                 });
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const data = await response.json();
-                if (!Array.isArray(data)) {
-                    if (data.error === 'Contraseña no válida.') return false;
+                if (!data || typeof data !== 'object' || Array.isArray(data)) {
+                    throw new Error('La respuesta del servidor no es válida.');
+                }
+                if (data.error === 'Contraseña no válida.') return false;
+                if (!Array.isArray(data.groups)) {
                     throw new Error(data.error || 'La respuesta del servidor no es válida.');
                 }
-                guestGroups = data;
+                guestGroups = data.groups;
+                const ibanEl = document.getElementById('iban-text');
+                if (ibanEl) ibanEl.textContent = data.iban || 'No disponible';
+                try {
+                    sessionStorage.setItem('ireneNachoGuestGroups', JSON.stringify(guestGroups));
+                    sessionStorage.setItem('ireneNachoGuestAccessPassword', password);
+                    sessionStorage.setItem('ireneNachoIban', data.iban || '');
+                } catch (_) {}
                 const currentSearch = document.getElementById('guest-search-input')?.value;
                 if (currentSearch && currentSearch.trim().length >= 5) {
                     searchGuests(currentSearch);
                 }
-                return data.length > 0;
+                return guestGroups.length > 0;
             } catch (e) {
                 console.error('Error al cargar los invitados desde Google Sheets:', e);
                 throw e;
@@ -2844,23 +2854,8 @@
         function openSecretMission() {
             const modal = document.getElementById('secret-mission-modal');
             if (!modal) return;
-            try { localStorage.setItem('ireneNachoSecretMissionUnlocked', 'true'); } catch (_) {}
-            syncSecretMissionEntry();
             modal.classList.remove('hidden');
             playMissionUnlockSound();
-        }
-
-        function prepareMissionNavigation() {
-            try {
-                if (guestAccessPassword && guestGroups.length) {
-                    localStorage.setItem('ireneNachoMissionReturn', JSON.stringify({
-                        password: guestAccessPassword,
-                        groups: guestGroups,
-                        expiresAt: Date.now() + 10 * 60 * 1000
-                    }));
-                }
-            } catch (_) {}
-            return true;
         }
 
         function closeSecretMission() {
@@ -3002,6 +2997,10 @@
                 const anyNo = allStatuses.includes('no');
                 const isPlural = allStatuses.length > 1;
 
+                if (anyYes) {
+                    try { localStorage.setItem('ireneNachoSecretMissionUnlocked', 'true'); } catch (_) {}
+                }
+                syncSecretMissionEntry();
                 if (anyYes) missionPopupPending = true;
 
                 try {
@@ -3070,31 +3069,25 @@
 
         syncSecretMissionEntry();
 
-        function restoreDetailedInvitationFromMission() {
+        (function restoreDetailedInvitationFromMission() {
             if (window.location.hash !== '#sec-rsvp') return;
             try {
-                let savedPassword = sessionStorage.getItem('ireneNachoGuestAccessPassword');
-                let savedGroups = JSON.parse(sessionStorage.getItem('ireneNachoGuestGroups') || '[]');
-                if (!savedPassword || !Array.isArray(savedGroups) || savedGroups.length === 0) {
-                    const handoff = JSON.parse(localStorage.getItem('ireneNachoMissionReturn') || 'null');
-                    localStorage.removeItem('ireneNachoMissionReturn');
-                    if (!handoff || handoff.expiresAt < Date.now() || !handoff.password || !Array.isArray(handoff.groups) || !handoff.groups.length) return;
-                    savedPassword = handoff.password;
-                    savedGroups = handoff.groups;
-                    sessionStorage.setItem('ireneNachoGuestAccessPassword', savedPassword);
-                    sessionStorage.setItem('ireneNachoGuestGroups', JSON.stringify(savedGroups));
-                }
+                const savedPassword = sessionStorage.getItem('ireneNachoGuestAccessPassword');
+                const savedGroups = JSON.parse(sessionStorage.getItem('ireneNachoGuestGroups') || '[]');
+                if (!savedPassword || !Array.isArray(savedGroups) || savedGroups.length === 0) return;
                 guestAccessPassword = savedPassword;
                 guestGroups = savedGroups;
+                const savedIban = sessionStorage.getItem('ireneNachoIban') || '';
+                const ibanEl = document.getElementById('iban-text');
+                if (ibanEl) ibanEl.textContent = savedIban || 'No disponible';
                 syncSecretMissionEntry();
                 showFullWebsite();
             } catch (_) {}
-        }
-        restoreDetailedInvitationFromMission();
-        window.addEventListener('pageshow', restoreDetailedInvitationFromMission);
+        })();
 
         function copyIban() {
             const iban = document.getElementById('iban-text').textContent.trim();
+            if (!iban || iban === 'Disponible tras acceder a la invitación' || iban === 'No disponible') return;
             const btn = document.getElementById('copy-iban-btn');
             const tempInput = document.createElement('input');
             tempInput.value = iban;
@@ -3133,7 +3126,7 @@
                  <p class="mission-kicker mb-2 font-cinzel text-[10px] tracking-[0.28em] text-sky-200/80 uppercase">Logro desbloqueado</p>
                  <h2 id="secret-mission-title" class="font-cinzel text-xl sm:text-2xl font-bold leading-tight text-white">¡Has desbloqueado una misión secreta!</h2>
                  <p class="mission-description mx-auto mt-4 max-w-md font-fell text-base sm:text-lg leading-relaxed text-slate-200">Estamos preparando un detalle sorpresa de parte de todos para darle a Nacho el día de la boda, y necesitamos tu espada... o bueno, tu colaboración. No hay que gastar nada y cualquiera puede hacerlo; ¡entra a descubrir en qué consiste!</p>
-                                   <a href="mision.html" onclick="prepareMissionNavigation()" class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-cyan-500 px-6 py-3.5 font-cinzel text-xs sm:text-sm font-bold tracking-widest text-slate-950 shadow-lg transition hover:-translate-y-0.5 hover:brightness-110">
+                 <a href="mision.html" class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-cyan-500 px-6 py-3.5 font-cinzel text-xs sm:text-sm font-bold tracking-widest text-slate-950 shadow-lg transition hover:-translate-y-0.5 hover:brightness-110">
                      Descubrir la misión <span aria-hidden="true">→</span>
                  </a>
                  <button type="button" onclick="closeSecretMission()" class="mission-close mt-3 px-4 py-2 font-cinzel text-[11px] tracking-wider text-slate-400 underline decoration-slate-500 underline-offset-4 transition hover:text-white">Cerrar</button>
