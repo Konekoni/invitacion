@@ -112,6 +112,12 @@
         .counter-label { margin: 0 0 0 5px; }
         .counter-number { display: block; color: var(--accent-strong); font-size: 20px; line-height: 1; }
         .counter-label { display: block; margin-top: 4px; color: var(--text-muted); font-size: 9px; }
+        .caption-field { display: grid; flex: 0 0 auto; gap: 5px; margin-top: 9px; }
+        .caption-label { color: var(--text-muted); font-size: 10px; }
+        .caption-input { width: 100%; min-height: 66px; resize: vertical; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: 13px; outline: none; color: var(--text-main); background: var(--card-bg); font: 12px/1.5 'Montserrat',sans-serif; }
+        .caption-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+        .caption-count { color: var(--text-muted); font-size: 9px; text-align: right; }
+        .caption-field[hidden] { display: none !important; }
         .review-controls { display: flex; flex: 0 0 auto; gap: 10px; margin-top: 9px; }
         .review-controls[hidden] { display: none !important; }
         .review-controls[hidden] { display: none; }
@@ -121,6 +127,43 @@
         .action-button:disabled { cursor: wait; opacity: .55; }
         .uploaded-strip { display: flex; gap: 9px; overflow-x: auto; margin: 10px 0 0; padding: 2px 2px 7px; }
         .uploaded-strip:empty { display: none; }
+        .gallery-page { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; overflow: auto; padding: 8px 2px 20px; }
+        .gallery-page[hidden] { display: none !important; }
+        .gallery-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+        .gallery-heading { margin: 0; color: var(--accent-strong); font: 600 18px 'Cinzel',serif; }
+        .gallery-back { min-height: 36px; padding: 7px 11px; border: 1px solid var(--border-subtle); border-radius: 999px; color: var(--text-main); background: var(--card-bg); font-size: 10px; cursor: pointer; }
+        .gallery-countdown { padding: 15px; border: 1px solid var(--border-subtle); border-radius: 18px; background: var(--card-bg); text-align: center; }
+        .gallery-countdown-units { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+        .gallery-countdown-unit { padding: 9px 5px; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-app); }
+        .gallery-countdown-unit strong { display: block; color: var(--accent-strong); font: 600 23px 'Cinzel',serif; }
+        .gallery-countdown-unit span, .gallery-countdown-date { display: block; margin-top: 5px; color: var(--text-muted); font-size: 10px; line-height: 1.5; }
+        .gallery-summary { margin: 12px 2px 8px; color: var(--text-muted); font-size: 11px; line-height: 1.6; }
+                .gallery-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; padding-bottom: 16px; }
+         .gallery-card { min-width: 0; }
+         .polaroid { width: 100%; max-width: 360px; margin: 0 auto; padding: 14px 14px 18px; border: 1px solid #e8e1d4; color: #514b40; background: #fffefa; box-shadow: 0 5px 14px rgba(30,25,15,.1); }
+         .gallery-card:nth-child(even) .polaroid { transform: rotate(.5deg); }
+         .polaroid-frame { position: relative; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; background: #e9e2d3; }
+         .polaroid-image { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s ease; }
+         .polaroid-image.is-loaded { opacity: 1; }
+         .polaroid-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #776d5c; background: linear-gradient(100deg,#eee7d8 25%,#f8f4e9 42%,#e7decc 60%); background-size: 200% 100%; animation: photoShimmer 1.5s ease-in-out infinite; font-size: 11px; }
+         .polaroid-loading[hidden] { display: none; }
+         @keyframes photoShimmer { to { background-position: -200% 0; } }
+         .polaroid-caption { min-height: 22px; margin: 10px 2px 4px; color: #665948; font: 500 20px 'Caveat',cursive; overflow-wrap: anywhere; }
+         .polaroid-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: #786f61; font-size: 9px; line-height: 1.4; }
+         .polaroid-author { min-width: 0; overflow-wrap: anywhere; }
+         .like-button { flex: 0 0 auto; padding: 3px 5px; border: 0; color: #986b61; background: transparent; font-size: 15px; cursor: pointer; white-space: nowrap; }
+         .like-button[aria-pressed="true"] { color: #c34d5b; }
+         .gallery-empty { padding: 25px 12px; color: var(--text-muted); text-align: center; font-size: 12px; line-height: 1.6; }
+         .gallery-card-button { display: block; width: 100%; padding: 0; border: 0; color: inherit; background: transparent; text-align: left; cursor: pointer; }
+         .gallery-card-button:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 3px; }
+         .gallery-head select { min-height: 34px; padding: 6px 10px; border: 1px solid var(--border-subtle); border-radius: 999px; color: var(--text-main); background: var(--card-bg); font-size: 10px; }
+         .gallery-lightbox { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(9,14,12,.88); }
+         .gallery-lightbox[hidden] { display: none; }
+         .lightbox-panel { position: relative; width: 100%; max-height: 100%; overflow: auto; padding: 42px 12px 14px; border: 1px solid var(--border-subtle); border-radius: 18px; color: var(--text-main); background: var(--card-bg); box-shadow: var(--shadow); }
+         .lightbox-close { position: absolute; z-index: 1; top: 6px; right: 7px; width: 38px; height: 38px; border: 1px solid var(--border-subtle); border-radius: 50%; color: var(--text-main); background: var(--card-bg); font-size: 24px; cursor: pointer; }
+         .lightbox-panel .polaroid { box-shadow: 0 10px 32px rgba(0,0,0,.18); }
+         .lightbox-download { display: inline-flex; align-items: center; min-height: 40px; margin-top: 12px; padding: 9px 15px; border: 1px solid var(--accent-strong); border-radius: 999px; color: #fff; background: var(--accent-strong); font-size: 11px; font-weight: 600; text-decoration: none; }
+
         .uploaded-drawer { position: absolute; z-index: 12; right: 0; bottom: 47px; left: 0; max-height: 34%; overflow: auto; padding: 10px 16px 8px; border: 1px solid var(--border-subtle); border-bottom: 0; border-radius: 18px 18px 0 0; background: var(--card-bg); box-shadow: 0 -10px 28px rgba(0,0,0,.16); }
         .uploaded-drawer[hidden],.drawer-toggle[hidden] { display: none !important; }
         .drawer-title { margin: 0; color: var(--text-muted); font-size: 10px; text-align: center; }
@@ -170,7 +213,7 @@
     <main class="app">
         <nav class="topbar" aria-label="El retrocarrete">
             <span class="brand">Irene &amp; Nacho · 01.05.2027</span>
-            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Cambiar modo de color" title="Cambiar modo de color">☾</button>
+            <div style="display:flex;align-items:center;gap:7px"><button id="view-gallery" class="quiet-button" type="button">Ver reveladas</button><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Cambiar modo de color" title="Cambiar modo de color">☾</button></div>
         </nav>
         <header class="hero">
             <div class="hero-mark" aria-hidden="true">✦</div>
@@ -221,6 +264,11 @@
                 </div>
             </div>
             <div class="counter" aria-label="Disparos restantes"><span id="shots-left" class="counter-number">10</span><span class="counter-label">/ 10 disparos</span></div>
+            <div id="caption-field" class="caption-field" hidden>
+                <label class="caption-label" for="photo-caption">Añade un comentario (opcional)</label>
+                <textarea id="photo-caption" class="caption-input" maxlength="140" rows="2" placeholder="Escribe algo para acompañar tu foto…"></textarea>
+                <span id="caption-count" class="caption-count" aria-live="polite">0 / 140</span>
+            </div>
             <div id="review-controls" class="review-controls" hidden>
                 <button id="retake-button" class="action-button" type="button">Repetir</button>
                 <button id="upload-button" class="action-button primary" type="button">Subir foto</button>
@@ -232,7 +280,33 @@
             </div>
             <button id="drawer-toggle" class="drawer-toggle" type="button" aria-expanded="false" hidden>▴ Fotos subidas</button>
         </section>
+        <section id="step-gallery" class="gallery-page" aria-labelledby="gallery-title" hidden>
+            <div class="gallery-head"><h2 id="gallery-title" class="gallery-heading">Fotos por revelar</h2><label><span class="visually-hidden">Ordenar fotos</span><select id="gallery-sort"><option value="recent">Más recientes</option><option value="likes">Más votadas</option></select></label></div>
+            <div class="gallery-countdown" aria-live="polite">
+                <div class="gallery-countdown-units" id="reveal-countdown" aria-label="Cuenta atrás para revelar las fotos">
+                    <div class="gallery-countdown-unit"><strong id="reveal-hours">00</strong><span>Horas</span></div>
+                    <div class="gallery-countdown-unit"><strong id="reveal-minutes">00</strong><span>Minutos</span></div>
+                    <div class="gallery-countdown-unit"><strong id="reveal-seconds">00</strong><span>Segundos</span></div>
+                </div>
+                <span id="reveal-date" class="gallery-countdown-date">Las fotos se revelarán el 1 de diciembre de 2026 a las 9:00.</span>
+            </div>
+            <p id="gallery-summary" class="gallery-summary" role="status" aria-live="polite">Cargando las fotos…</p>
+            <div id="gallery-grid" class="gallery-grid"></div>
+        </section>
     </main>
+
+    <div id="gallery-lightbox" class="gallery-lightbox" hidden role="dialog" aria-modal="true" aria-label="Foto revelada">
+        <div class="lightbox-panel">
+            <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Cerrar foto">×</button>
+            <article id="lightbox-polaroid" class="polaroid">
+                <div class="polaroid-frame"><span id="lightbox-loading" class="polaroid-loading">Revelando…</span><img id="lightbox-image" class="polaroid-image" alt="Foto revelada"></div>
+                <p id="lightbox-caption" class="polaroid-caption"></p>
+                <div class="polaroid-meta"><span id="lightbox-author" class="polaroid-author"></span><button id="lightbox-like" class="like-button" type="button" aria-pressed="false">♡ <span>0</span></button></div>
+            </article>
+            <p id="lightbox-status" class="lightbox-status" role="status" aria-live="polite"></p>
+            <a id="lightbox-download" class="lightbox-download" href="#" target="_blank" rel="noopener" hidden>Descargar foto</a>
+        </div>
+    </div>
 
     <div id="top-print-overlay" class="top-print-overlay" hidden aria-live="polite" aria-label="Revelado de la fotografía">
         <div id="polaroid-card" class="polaroid-card">
@@ -248,6 +322,7 @@
         const THEME_KEY = 'ireneNachoRetrocarreteNight';
         const stepSearch = document.getElementById('step-search');
         const stepCamera = document.getElementById('step-camera');
+        const stepGallery = document.getElementById('step-gallery');
         const searchInput = document.getElementById('guest-search');
         const resultsEl = document.getElementById('guest-results');
         const searchMessage = document.getElementById('search-message');
@@ -266,6 +341,9 @@
         const uploadButton = document.getElementById('upload-button');
         const retakeButton = document.getElementById('retake-button');
         const reviewControls = document.getElementById('review-controls');
+        const captionField = document.getElementById('caption-field');
+        const captionInput = document.getElementById('photo-caption');
+        const captionCount = document.getElementById('caption-count');
         const overlay = document.getElementById('top-print-overlay');
         const polaroidCard = document.getElementById('polaroid-card');
         const polaroidPhoto = document.getElementById('polaroid-photo');
@@ -285,6 +363,12 @@
         let currentFacingMode = 'environment';
         let manuallyFlipped = false;
         let selectedFilter = 'classic';
+        let galleryCountdownTimer = null;
+        const REVEAL_AT = new Date(2026, 11, 1, 9, 0, 0);
+        let galleryPhotos = [];
+        let gallerySort = 'recent';
+        let currentLightboxPhoto = null;
+        const LIKED_PHOTOS_KEY = 'ireneNachoLikedPhotos';
         const filterOptions = Array.from(document.querySelectorAll('.filter-option[data-filter]'));
         const filterCanvasEffects = {
             classic: 'none',
@@ -298,6 +382,9 @@
             cameraVideo.style.transform = isImageMirrored() ? 'scaleX(-1)' : 'scaleX(1)';
             flipButton.setAttribute('aria-pressed', String(manuallyFlipped));
         }
+        captionInput.addEventListener('input', () => {
+            captionCount.textContent = `${captionInput.value.length} / 140`;
+        });
         flipButton.addEventListener('click', () => {
             manuallyFlipped = !manuallyFlipped;
             updateCameraMirror();
@@ -457,6 +544,211 @@
             showCameraStep(person);
         }
         document.getElementById('change-person').addEventListener('click', showSearchStep);
+        document.getElementById('view-gallery').addEventListener('click', () => {
+            if (!stepGallery.hidden) closeGallery();
+            else openGallery();
+        });
+        function closeGallery() {
+            stepGallery.hidden = true;
+            if (selectedPerson) stepCamera.hidden = false;
+            else stepSearch.hidden = false;
+            document.getElementById('view-gallery').textContent = 'Ver reveladas';
+            if (galleryCountdownTimer) clearInterval(galleryCountdownTimer);
+        }
+        function getLikedPhotos() {
+            try { return new Set(JSON.parse(localStorage.getItem(LIKED_PHOTOS_KEY) || '[]')); } catch (_) { return new Set(); }
+        }
+        function setLikedPhotos(liked) {
+            try { localStorage.setItem(LIKED_PHOTOS_KEY, JSON.stringify(Array.from(liked))); } catch (_) {}
+        }
+        function driveThumbnailUrl(fileId) { return `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w800`; }
+        function driveDownloadUrl(fileId) { return `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`; }
+        function renderGallery() {
+            const grid = document.getElementById('gallery-grid');
+            if (!galleryPhotos.length) {
+                grid.innerHTML = '<div class="gallery-empty">Cuando alguien suba una foto, aparecerá aquí.</div>';
+                return;
+            }
+            const sorted = galleryPhotos.slice().sort((a, b) => gallerySort === 'likes'
+                ? (Number(b.likes) || 0) - (Number(a.likes) || 0) || String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
+                : new Date(b.sortTimestamp || 0) - new Date(a.sortTimestamp || 0));
+            grid.innerHTML = sorted.map((photo, index) => {
+                const liked = getLikedPhotos().has(String(photo.fileId));
+                const name = photo.guestName || photo.name || 'Invitado';
+                const authorDate = `${name}${photo.createdAt ? ` · ${photo.createdAt}` : ''}`;
+                return `<article class="gallery-card" data-gallery-card="${index}"><div class="polaroid">
+                    <button class="gallery-card-button" type="button" data-photo-index="${index}" aria-label="Ver foto de ${escapeHtml(name)}" ${Date.now() < REVEAL_AT.getTime() ? 'disabled' : ''}>
+                        <div class="polaroid-frame"><span class="polaroid-loading">Revelando…</span><img class="polaroid-image" src="${driveThumbnailUrl(photo.fileId)}" alt="Foto de ${escapeHtml(name)}" loading="lazy" decoding="async"></div>
+                    </button>
+                    <p class="polaroid-caption">${escapeHtml(photo.caption || '')}</p>
+                    <div class="polaroid-meta"><span class="polaroid-author">${escapeHtml(authorDate)}</span><button class="like-button" type="button" data-like-index="${index}" aria-label="${liked ? 'Quitar me gusta' : 'Me gusta'}" aria-pressed="${liked ? 'true' : 'false'}">${liked ? '♥' : '♡'} <span>${Number(photo.likes) || 0}</span></button></div>
+                </div></article>`;
+            }).join('');
+            grid.querySelectorAll('.polaroid-image').forEach(image => {
+                const complete = () => { image.classList.add('is-loaded'); image.previousElementSibling.hidden = true; };
+                const failed = () => { image.previousElementSibling.textContent = 'No se pudo cargar la foto'; image.previousElementSibling.classList.add('load-error'); };
+                image.addEventListener('load', complete, { once: true });
+                image.addEventListener('error', failed, { once: true });
+                if (image.complete && image.naturalWidth) complete();
+            });
+        }
+        async function sendLike(photo, liked) {
+            const response = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'retrocarrete_like', fileId: photo.fileId, personId: selectedPerson ? selectedPerson.personId : '', liked }) });
+            const result = await response.json();
+            if (!response.ok || !result.ok) throw new Error(result.error || 'No se pudo guardar el voto.');
+            photo.likes = result.likes;
+        }
+        async function togglePhotoLike(photo, button) {
+            if (!photo || !button) return;
+            const likedSet = getLikedPhotos();
+            const wasLiked = likedSet.has(String(photo.fileId));
+            const isLiked = !wasLiked;
+            const oldLikes = Number(photo.likes) || 0;
+            photo.likes = Math.max(0, oldLikes + (isLiked ? 1 : -1));
+            if (isLiked) likedSet.add(String(photo.fileId)); else likedSet.delete(String(photo.fileId));
+            setLikedPhotos(likedSet);
+            const paint = () => {
+                button.setAttribute('aria-pressed', String(isLiked));
+                button.setAttribute('aria-label', isLiked ? 'Quitar me gusta' : 'Me gusta');
+                button.innerHTML = `${isLiked ? '♥' : '♡'} <span>${photo.likes}</span>`;
+            };
+            paint();
+            try {
+                await sendLike(photo, isLiked);
+                button.querySelector('span').textContent = String(photo.likes);
+            } catch (_) {
+                photo.likes = oldLikes;
+                if (wasLiked) likedSet.add(String(photo.fileId)); else likedSet.delete(String(photo.fileId));
+                setLikedPhotos(likedSet);
+                button.setAttribute('aria-pressed', String(wasLiked));
+                button.setAttribute('aria-label', wasLiked ? 'Quitar me gusta' : 'Me gusta');
+                button.innerHTML = `${wasLiked ? '♥' : '♡'} <span>${oldLikes}</span>`;
+            }
+        }
+        async function openGallery() {
+            stepSearch.hidden = true;
+            stepCamera.hidden = true;
+            stepGallery.hidden = false;
+            document.getElementById('view-gallery').textContent = 'Volver';
+            const summary = document.getElementById('gallery-summary');
+            const grid = document.getElementById('gallery-grid');
+            summary.textContent = 'Cargando las fotos…';
+            grid.innerHTML = '';
+            updateRevealCountdown();
+            if (galleryCountdownTimer) clearInterval(galleryCountdownTimer);
+            galleryCountdownTimer = setInterval(updateRevealCountdown, 1000);
+            stepGallery.classList.toggle('revealed', Date.now() >= REVEAL_AT.getTime());
+            try {
+                const response = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'retrocarrete_gallery' }) });
+                if (!response.ok) throw new Error('No se pudo conectar con la galería.');
+                const data = await response.json();
+                if (!Array.isArray(data.photos)) throw new Error(data.error || 'La galería no está disponible.');
+                galleryPhotos = data.photos.map(photo => ({ ...photo, sortTimestamp: photo.timestamp || photo.createdAt }));
+                const photoCount = galleryPhotos.length;
+                const contributorCount = Number(data.contributorCount) || 0;
+                summary.textContent = `${photoCount} ${photoCount === 1 ? 'foto subida' : 'fotos subidas'} · ${contributorCount} ${contributorCount === 1 ? 'persona distinta ha' : 'personas distintas han'} subido fotos`;
+                renderGallery();
+            } catch (error) {
+                summary.textContent = error.message || 'No se pudo cargar la galería.';
+            }
+        }
+        const galleryLightbox = document.getElementById('gallery-lightbox');
+        const lightboxImage = document.getElementById('lightbox-image');
+        const lightboxDownload = document.getElementById('lightbox-download');
+        const lightboxStatus = document.getElementById('lightbox-status');
+        document.getElementById('gallery-sort').addEventListener('change', event => {
+            gallerySort = event.target.value;
+            renderGallery();
+        });
+        document.getElementById('gallery-grid').addEventListener('click', event => {
+            const likeButton = event.target.closest('[data-like-index]');
+            if (likeButton) {
+                event.preventDefault();
+                event.stopPropagation();
+                togglePhotoLike(galleryPhotos[Number(likeButton.dataset.likeIndex)], likeButton);
+                return;
+            }
+            const button = event.target.closest('[data-photo-index]');
+            if (!button || Date.now() < REVEAL_AT.getTime()) return;
+            openGalleryPhoto(galleryPhotos[Number(button.dataset.photoIndex)]);
+        });
+        let lastPhotoTap = { id: '', at: 0 };
+        document.getElementById('gallery-grid').addEventListener('touchend', event => {
+            const card = event.target.closest('[data-gallery-card]');
+            if (!card || event.target.closest('.like-button')) return;
+            const index = Number(card.dataset.galleryCard);
+            const photo = galleryPhotos[index];
+            const now = Date.now();
+            if (photo && lastPhotoTap.id === photo.fileId && now - lastPhotoTap.at < 350) {
+                event.preventDefault();
+                const like = card.querySelector('.like-button');
+                togglePhotoLike(photo, like);
+                lastPhotoTap = { id: '', at: 0 };
+            } else lastPhotoTap = { id: photo ? photo.fileId : '', at: now };
+        }, { passive: false });
+        document.getElementById('gallery-grid').addEventListener('dblclick', event => {
+            const card = event.target.closest('[data-gallery-card]');
+            if (!card || event.target.closest('.like-button')) return;
+            const index = Number(card.dataset.galleryCard);
+            togglePhotoLike(galleryPhotos[index], card.querySelector('.like-button'));
+        });
+        function openGalleryPhoto(photo) {
+            if (!photo || !photo.fileId) return;
+            currentLightboxPhoto = photo;
+            galleryLightbox.hidden = false;
+            lightboxImage.classList.remove('is-loaded');
+            lightboxImage.removeAttribute('src');
+            const loading = document.getElementById('lightbox-loading');
+            loading.hidden = false;
+            loading.textContent = 'Revelando…';
+            lightboxImage.alt = `Foto de ${photo.guestName || photo.name || 'invitado'}`;
+            document.getElementById('lightbox-caption').textContent = photo.caption || '';
+            document.getElementById('lightbox-author').textContent = `${photo.guestName || photo.name || 'Invitado'}${photo.createdAt ? ` · ${photo.createdAt}` : ''}`;
+            const like = document.getElementById('lightbox-like');
+            const liked = getLikedPhotos().has(String(photo.fileId));
+            like.setAttribute('aria-pressed', String(liked));
+            like.innerHTML = `${liked ? '♥' : '♡'} <span>${Number(photo.likes) || 0}</span>`;
+            lightboxStatus.textContent = '';
+            lightboxDownload.href = driveDownloadUrl(photo.fileId);
+            lightboxDownload.hidden = false;
+            lightboxImage.onload = () => { lightboxImage.classList.add('is-loaded'); loading.hidden = true; };
+            lightboxImage.onerror = () => { loading.textContent = 'No se pudo cargar la foto'; lightboxStatus.textContent = 'Comprueba que la imagen esté disponible en Google Drive.'; };
+            lightboxImage.src = driveThumbnailUrl(photo.fileId);
+        }
+        document.getElementById('lightbox-like').addEventListener('click', event => togglePhotoLike(currentLightboxPhoto, event.currentTarget));
+        function closeGalleryLightbox() {
+            galleryLightbox.hidden = true;
+            lightboxImage.removeAttribute('src');
+            lightboxDownload.removeAttribute('href');
+        }
+        document.getElementById('lightbox-close').addEventListener('click', closeGalleryLightbox);
+        galleryLightbox.addEventListener('click', event => {
+            if (event.target === galleryLightbox) closeGalleryLightbox();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !galleryLightbox.hidden) closeGalleryLightbox();
+        });
+        function updateRevealCountdown() {
+            const remaining = REVEAL_AT.getTime() - Date.now();
+            const hoursEl = document.getElementById('reveal-hours');
+            const minutesEl = document.getElementById('reveal-minutes');
+            const secondsEl = document.getElementById('reveal-seconds');
+            if (remaining <= 0) {
+                hoursEl.textContent = '00';
+                minutesEl.textContent = '00';
+                secondsEl.textContent = '00';
+                document.getElementById('reveal-date').textContent = '¡Las fotos ya están reveladas!';
+                stepGallery.classList.add('revealed');
+                return;
+            }
+            const totalSeconds = Math.floor(remaining / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            hoursEl.textContent = String(hours).padStart(2, '0');
+            minutesEl.textContent = String(minutes).padStart(2, '0');
+            secondsEl.textContent = String(seconds).padStart(2, '0');
+        }
         document.getElementById('camera-switch').addEventListener('click', async () => {
             if (!selectedPerson || selectedBlob || uploadInProgress) return;
             const previousFacing = currentFacingMode;
@@ -515,6 +807,9 @@
             previewRequestId++;
             uploadButton.disabled = false;
             reviewControls.hidden = true;
+            captionField.hidden = true;
+            captionInput.value = '';
+            captionCount.textContent = '0 / 140';
             captureControls.hidden = false;
             previewImage.hidden = true;
             filterOptions.forEach(option => { option.disabled = false; });
@@ -534,6 +829,9 @@
             cameraVideo.hidden = true;
             cameraPlaceholder.hidden = true;
             captureControls.hidden = true;
+            captionField.hidden = false;
+            captionInput.value = '';
+            captionCount.textContent = '0 / 140';
             reviewControls.hidden = false;
             filterOptions.forEach(option => { option.disabled = false; });
             cameraStatus.textContent = 'Preparando la foto…';
@@ -675,8 +973,9 @@
             galleryInput.disabled = true;
             clearCameraNotice();
             const photoUrl = previewUrl;
+            const caption = captionInput.value.trim().slice(0, 140);
             polaroidPhoto.src = photoUrl;
-            printCaption.textContent = `Un momento de ${selectedPerson.name}`;
+            printCaption.textContent = caption || `Un momento de ${selectedPerson.name}`;
             printBadge.textContent = 'Subiendo…';
             printBadge.classList.remove('saved');
             overlay.hidden = false;
@@ -701,6 +1000,7 @@
                         personId: selectedPerson.personId,
                         guestName: selectedPerson.name,
                         guestKind: selectedPerson.kind,
+                        caption,
                         mimeType: 'image/jpeg',
                         base64Data
                     })
