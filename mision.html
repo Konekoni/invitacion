@@ -66,6 +66,7 @@
             box-shadow: 0 4px 12px rgba(25, 59, 77, .08);
         }
         .theme-toggle { display: inline-flex; width: 42px; height: 42px; align-items: center; justify-content: center; padding: 10px; transition: color .2s, background .2s, border-color .2s; }
+        .top-tools { display: flex; align-items: center; gap: 8px; }
         .theme-toggle:hover { color: #fff; background: var(--accent); border-color: var(--accent); }
         .theme-toggle svg { width: 16px; height: 16px; }
         .theme-icon-sun { display: none; }
@@ -158,6 +159,8 @@
     <div class="page">
         <div class="top-actions">
             <a href="index.html#sec-rsvp" onclick="prepareInvitationReturn()">← Volver a la invitación</a>
+            <div class="top-tools">
+            <button class="theme-toggle" id="mission-music-toggle" type="button" aria-label="Silenciar música" title="Silenciar música">♫</button>
             <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar modo día o noche" title="Cambiar modo día o noche">
                 <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
@@ -166,6 +169,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
                 </svg>
             </button>
+            </div>
         </div>
 
         <header class="page-heading">
@@ -191,8 +195,7 @@
             <form id="mission-form" class="content-stack">
                 <section class="mission-section" aria-label="Otras formas de participar">
                     <div class="alternative-actions">
-                        <p>¿Prefieres hacerlo más tarde? Puedes mandarle la receta a Irene por WhatsApp o generarte un recordatorio para completarla en otro momento.</p>
-                        <a class="button" id="whatsapp-recipe-link" href="https://wa.me/?text=Hola%20Irene%2C%20te%20mando%20mi%20receta%20para%20la%20misi%C3%B3n%20secreta." target="_blank" rel="noopener">Enviar a Irene por WhatsApp</a>
+                        <p>¿Prefieres hacerlo más tarde? Puedes enviarle la receta a Irene por WhatsApp o generarte un recordatorio para completarla en otro momento.</p>
                         <div class="reminder-panel">
                             <label for="reminder-days">Generar un recordatorio</label>
                             <p>Elige cuándo quieres que te avisemos para volver a la misión.</p>
@@ -210,7 +213,10 @@
                                     <select id="reminder-minute" class="time-select" aria-label="Minutos del recordatorio"></select>
                                 </div>
                             </div>
-                            <button class="button" id="create-reminder" type="button">Generar recordatorio</button>
+                            <div class="reminder-controls">
+                                <button class="button" id="create-google-reminder" type="button">Añadir a Google Calendar</button>
+                                <button class="button" id="create-ics-reminder" type="button">Descargar archivo .ics</button>
+                            </div>
                             <p class="hint" id="reminder-status" role="status" aria-live="polite"></p>
                         </div>
                     </div>
@@ -266,7 +272,7 @@
                 </section>
             </form>
         </main>
-        <a class="back-link" href="index.html#sec-rsvp">Volver a la invitación</a>
+        <a class="back-link" href="index.html#sec-rsvp" onclick="prepareInvitationReturn()">Volver a la invitación</a>
     </div>
 
     <script>
@@ -282,9 +288,59 @@
         const API_URL = 'https://script.google.com/macros/s/AKfycbxmHgjzRVIZpZwV6BhO6Qeo4ohQAZIra61EgdiCz9vvEMlhzGixNyZRX2k-UzSKzRAopA/exec';
 
         const missionLink = window.location.href;
-        const whatsappLink = document.getElementById('whatsapp-recipe-link');
         const whatsappMessage = `Hola Irene, te mando mi receta para la misión secreta: ${missionLink}`;
-        whatsappLink.href = `https://wa.me/?text=${encodeURIComponent(whatsappMessage)}`;
+        const MUSIC_STATE_KEY = 'ireneNachoMusicPlayback';
+        const musicTrackUrl = 'https://raw.githubusercontent.com/Konekoni/invitacion/3c872a59aa95a2806b58165deb2143bd28cbb5c8/LotR_TheShire_Ambience_2h.mp3';
+        let missionAudio = null;
+        let lastMusicStateSave = 0;
+
+        function readMusicState() {
+            try { return JSON.parse(localStorage.getItem(MUSIC_STATE_KEY) || 'null'); } catch (_) { return null; }
+        }
+        function saveMissionMusicState(force = false) {
+            if (!missionAudio) return;
+            const now = Date.now();
+            if (!force && now - lastMusicStateSave < 4000) return;
+            lastMusicStateSave = now;
+            try {
+                localStorage.setItem(MUSIC_STATE_KEY, JSON.stringify({
+                    playing: !missionAudio.paused,
+                    time: Number.isFinite(missionAudio.currentTime) ? missionAudio.currentTime : 0,
+                    savedAt: now
+                }));
+            } catch (_) {}
+        }
+        function startMissionMusic() {
+            const state = readMusicState();
+            const toggle = document.getElementById('mission-music-toggle');
+            missionAudio = new Audio(musicTrackUrl);
+            missionAudio.loop = true;
+            missionAudio.volume = 0.55;
+            if (state && Number.isFinite(state.time)) {
+                missionAudio.addEventListener('loadedmetadata', () => {
+                    try { missionAudio.currentTime = Math.min(state.time, missionAudio.duration || state.time); } catch (_) {}
+                }, { once: true });
+            }
+            const updateToggle = () => {
+                toggle.textContent = missionAudio.paused ? '♫̸' : '♫';
+                toggle.setAttribute('aria-label', missionAudio.paused ? 'Reanudar música' : 'Silenciar música');
+                toggle.title = missionAudio.paused ? 'Reanudar música' : 'Silenciar música';
+            };
+            missionAudio.addEventListener('timeupdate', () => saveMissionMusicState());
+            missionAudio.addEventListener('play', () => { saveMissionMusicState(true); updateToggle(); });
+            missionAudio.addEventListener('pause', () => { saveMissionMusicState(true); updateToggle(); });
+            toggle.addEventListener('click', async () => {
+                try {
+                    if (missionAudio.paused) await missionAudio.play();
+                    else missionAudio.pause();
+                } catch (_) {}
+                updateToggle();
+            });
+            if (state?.playing) missionAudio.play().catch(() => updateToggle());
+            updateToggle();
+        }
+        window.addEventListener('pagehide', () => saveMissionMusicState(true));
+        startMissionMusic();
 
         const daysSelect = document.getElementById('reminder-days');
         const hourSelect = document.getElementById('reminder-hour');
@@ -312,23 +368,41 @@
             return String(value).replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
         }
 
-        document.getElementById('create-reminder').addEventListener('click', () => {
-            const reminderDate = new Date();
-            reminderDate.setDate(reminderDate.getDate() + Number(daysSelect.value));
-            reminderDate.setHours(Number(hourSelect.value), Number(minuteSelect.value), 0, 0);
-            const endDate = new Date(reminderDate.getTime() + 30 * 60 * 1000);
-            const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(whatsappMessage)}`;
+        function getReminderDetails() {
+            const start = new Date();
+            start.setDate(start.getDate() + Number(daysSelect.value));
+            start.setHours(Number(hourSelect.value), Number(minuteSelect.value), 0, 0);
+            const end = new Date(start.getTime() + 30 * 60 * 1000);
             const description = [
                 'Vuelve a la misión secreta para escribir y enviar tu receta para el libro de cocina de Nacho.',
                 `Abrir la misión: ${missionLink}`,
-                `Si lo prefieres, envía la receta a Irene por WhatsApp: ${whatsappUrl}`
+                `Si lo prefieres, envía la receta a Irene por WhatsApp`
             ].join('\n');
+            return { start, end, description };
+        }
+
+        document.getElementById('create-google-reminder').addEventListener('click', () => {
+            const { start, end, description } = getReminderDetails();
+            const utcDate = date => date.toISOString().replace(/[-:]/g, '').replace(/\\.\\d{3}Z$/, 'Z');
+            const googleUrl = new URL('https://calendar.google.com/calendar/render');
+            googleUrl.search = new URLSearchParams({
+                action: 'TEMPLATE',
+                text: 'Misión secreta: Receta',
+                dates: `${utcDate(start)}/${utcDate(end)}`,
+                details: description
+            }).toString();
+            window.open(googleUrl.toString(), '_blank', 'noopener');
+            document.getElementById('reminder-status').textContent = 'Se ha abierto Google Calendar con el recordatorio preparado; confirma allí para guardarlo.';
+        });
+
+        document.getElementById('create-ics-reminder').addEventListener('click', () => {
+            const { start, end, description } = getReminderDetails();
             const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\\.\\d{3}Z$/, 'Z');
             const calendar = [
                 'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mision secreta//Recordatorio//ES',
                 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', `UID:mision-receta-${Date.now()}@irene-nacho`,
-                `DTSTAMP:${stamp}`, `DTSTART:${formatCalendarDate(reminderDate)}`,
-                `DTEND:${formatCalendarDate(endDate)}`, 'SUMMARY:Misión secreta: Receta',
+                `DTSTAMP:${stamp}`, `DTSTART:${formatCalendarDate(start)}`,
+                `DTEND:${formatCalendarDate(end)}`, 'SUMMARY:Misión secreta: Receta',
                 `DESCRIPTION:${escapeCalendarText(description)}`, `URL:${missionLink}`, 'END:VEVENT', 'END:VCALENDAR'
             ].join('\r\n');
             const blob = new Blob([calendar], { type: 'text/calendar;charset=utf-8' });
@@ -340,8 +414,7 @@
             link.click();
             link.remove();
             setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
-            const status = document.getElementById('reminder-status');
-            status.textContent = 'Recordatorio generado. Abre el archivo descargado para añadirlo a tu calendario.';
+            document.getElementById('reminder-status').textContent = 'Archivo .ics generado. Ábrelo para añadir el recordatorio a tu calendario.';
         });
 
         function prepareInvitationReturn() {
