@@ -243,9 +243,40 @@
         .lightbox-panel .polaroid-meta { font-size: clamp(7px, 2.8cqi, 12px); }
         .lightbox-panel .like-button { font-size: clamp(9px, 3.5cqi, 16px); }
         .lightbox-status { flex: 0 0 auto; max-width: 100%; margin: 0; color: var(--text-muted); font-size: 10px; text-align: center; }
-        
+        .lightbox-photo-rail { display: flex; flex: 0 0 auto; gap: 8px; width: min(100%, 460px); overflow-x: auto; padding: 5px 4px 9px; scrollbar-width: thin; }
+        .lightbox-rail-item { position: relative; flex: 0 0 68px; width: 68px; height: 82px; padding: 4px 4px 12px; border: 1px solid #e8e1d4; color: #514b40; background: #fffefa; box-shadow: 0 3px 8px rgba(30,25,15,.12); cursor: pointer; }
+        .lightbox-rail-item img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .lightbox-rail-item[aria-current="true"] { outline: 2px solid var(--accent-strong); outline-offset: 1px; }
+        .lightbox-rail-heading { display: flex; flex: 0 0 auto; align-items: center; align-self: stretch; padding: 0 8px; color: var(--accent-strong); font: 600 9px 'Cinzel',serif; white-space: nowrap; }
+        .lightbox-rail-heading.current { border-radius: 8px; background: var(--bg-app); }
+        .lightbox-rail-item.is-selected::after { position: absolute; top: 2px; right: 2px; display: grid; width: 21px; height: 21px; place-items: center; border: 1px solid #fff; border-radius: 50%; color: #fff; background: #547455; content: '✓'; font: 700 13px 'Montserrat',sans-serif; box-shadow: 0 1px 5px rgba(0,0,0,.3); }
+        .lightbox-rail-separator { flex: 0 0 1px; align-self: stretch; margin: 2px 2px; background: var(--border-subtle); }
+        .photobooth-selection { display: grid; flex: 0 0 auto; justify-items: center; gap: 8px; width: min(100%, 460px); }
+        .photobooth-selection[hidden] { display: none !important; }
+        .photobooth-selection p { margin: 0; color: var(--text-muted); font-size: 10px; text-align: center; }
+        .photobooth-confirm,.photobooth-cancel { min-height: 38px; padding: 8px 16px; border: 0; border-radius: 999px; font: 600 10px 'Cinzel',serif; cursor: pointer; }
+        .photobooth-confirm { color: #fff; background: var(--accent-strong); }
+        body.night .photobooth-confirm { color: #182722; }
+        .photobooth-cancel { border: 1px solid var(--border-subtle); color: var(--text-main); background: var(--card-bg); }
+        .photobooth-confirm:disabled { cursor: wait; opacity: .5; }
+        .photobooth-confirm[hidden] { display: none !important; }
+        .gallery-photobooth-tools { position: fixed; z-index: 35; right: 12px; bottom: max(14px, env(safe-area-inset-bottom)); left: 12px; display: grid; justify-items: center; gap: 8px; width: min(100% - 24px, 430px); margin: 0 auto; padding: 12px; border: 1px solid var(--border-subtle); border-radius: 18px; background: var(--card-bg); box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+        .gallery-photobooth-tools[hidden] { display: none !important; }
+        .gallery-photobooth-tools p { margin: 0; color: var(--text-main); font-size: 11px; text-align: center; }
+        .gallery-photobooth-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+        .gallery-photobooth-actions button { min-height: 38px; padding: 8px 13px; border: 1px solid var(--border-subtle); border-radius: 999px; color: var(--text-main); background: var(--bg-app); font: 600 10px 'Cinzel',serif; cursor: pointer; }
+                 .gallery-photobooth-actions button[data-gallery-booth-format],.gallery-photobooth-actions button[data-gallery-download-all] { border-color: var(--accent-strong); color: #fff; background: var(--accent-strong); }
+         body.night .gallery-photobooth-actions button[data-gallery-booth-format],body.night .gallery-photobooth-actions button[data-gallery-download-all] { color: #182722; }
+        .gallery-photobooth-actions button:disabled { cursor: wait; opacity: .55; }
+        .gallery-card.photobooth-selected .polaroid { outline: 3px solid #547455; outline-offset: 2px; }
+        .gallery-card.photobooth-selected .polaroid::after { position: absolute; z-index: 8; top: 7px; right: 7px; display: grid; width: 28px; height: 28px; place-items: center; border: 2px solid #fff; border-radius: 50%; color: #fff; background: #547455; content: '✓'; font: 700 16px 'Montserrat',sans-serif; box-shadow: 0 1px 6px rgba(0,0,0,.35); pointer-events: none; }
+        .gallery-page.photobooth-selecting .gallery-card-button { touch-action: pan-y; }
+        .lightbox-rail-item:disabled { cursor: not-allowed; opacity: .7; }
+        .lightbox-rail-item .webm-badge { top: 3px; right: 3px; padding: 3px 5px; font-size: 7px; } 
+        .lightbox-export-grid[hidden] { display: none !important; }
         .lightbox-export-grid { display: grid; flex: 0 0 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; width: min(100%, 460px); }
         .lightbox-export-button { display: flex; min-width: 0; min-height: 49px; align-items: center; gap: 9px; padding: 7px 9px; border: 1px solid var(--border-subtle); border-radius: 13px; color: var(--text-main); background: var(--bg-app); text-align: left; cursor: pointer; transition: border-color .2s, transform .15s; }
+        .lightbox-export-button[hidden] { display: none !important; }
         .lightbox-export-button:hover { border-color: var(--accent); transform: translateY(-1px); }
         .lightbox-export-button:disabled { opacity: .55; cursor: wait; transform: none; }
         .lightbox-export-icon { display: grid; flex: 0 0 31px; width: 31px; height: 31px; place-items: center; border-radius: 9px; color: var(--accent-strong); background: var(--card-bg); }
@@ -422,6 +453,15 @@
                 <span id="gallery-more-status" role="status" aria-live="polite"></span>
                 <button id="gallery-more-button" type="button">Cargar más fotos</button>
             </div>
+            <div id="gallery-photobooth-tools" class="gallery-photobooth-tools" hidden>
+                <p id="gallery-photobooth-message" role="status" aria-live="polite">Escoge 3 imágenes más para la sesión de fotomatón.</p>
+                <div class="gallery-photobooth-actions">
+                    <button type="button" data-gallery-booth-format="square" hidden>Generar fotomatón 2×2</button>
+                    <button type="button" data-gallery-booth-format="strip" hidden>Generar fotomatón 1×4</button>
+                    <button type="button" data-gallery-download-all hidden>Descargar todas</button>
+                    <button id="gallery-photobooth-cancel" type="button">Cancelar selección</button>
+                </div>
+            </div>
         </section>
     </main>
 
@@ -446,11 +486,19 @@
             </article>
             <p id="lightbox-status" class="lightbox-status" role="status" aria-live="polite"></p>
             <div class="lightbox-export-grid" role="group" aria-label="Descargar foto en otros formatos">
-                <button class="lightbox-export-button" type="button" data-export-format="gif"><span class="lightbox-export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 12h2v3H8a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h3M14 9v6M17 15V9h4"/></svg></span><span class="lightbox-export-label"><strong>GIF HD</strong><small>Boomerang animado</small></span></button>
-                <button class="lightbox-export-button" type="button" data-export-format="video"><span class="lightbox-export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></svg></span><span class="lightbox-export-label"><strong>Vídeo</strong><small>Compatible con móvil</small></span></button>
-                <button class="lightbox-export-button" type="button" data-export-format="square"><span class="lightbox-export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2.5"/><rect x="6" y="6" width="5" height="5" rx=".6"/><rect x="13" y="6" width="5" height="5" rx=".6"/><rect x="6" y="13" width="5" height="5" rx=".6"/><rect x="13" y="13" width="5" height="5" rx=".6"/></svg></span><span class="lightbox-export-label"><strong>Fotomatón 2×2</strong><small>JPG · formato cuadrado</small></span></button>
-                <button class="lightbox-export-button" type="button" data-export-format="strip"><span class="lightbox-export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="2" width="10" height="20" rx="2"/><rect x="9.5" y="4" width="5" height="3" rx=".4"/><rect x="9.5" y="8.5" width="5" height="3" rx=".4"/><rect x="9.5" y="13" width="5" height="3" rx=".4"/><rect x="9.5" y="17.5" width="5" height="3" rx=".4"/></svg></span><span class="lightbox-export-label"><strong>Fotomatón 1×4</strong><small>JPG · tira vertical</small></span></button>
+                <button class="lightbox-export-button" type="button" data-export-format="gif" data-export-kind="video" hidden><span class="lightbox-export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 12h2v3H8a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h3M14 9v6M17 15V9h4"/></svg></span><span class="lightbox-export-label"><strong>GIF HD</strong><small>Boomerang animado</small></span></button>
+                <button class="lightbox-export-button" type="button" data-export-format="video" data-export-kind="video" hidden><span class="lightbox-export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></svg></span><span class="lightbox-export-label"><strong>Vídeo</strong><small>Compatible con móvil</small></span></button>
+                <button class="lightbox-export-button" type="button" data-export-format="original" data-export-kind="image" hidden><span class="lightbox-export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="m4 17 5-5 3 3 2-2 6 5"/></svg></span><span class="lightbox-export-label"><strong>Imagen cuadrada</strong><small>PNG · máxima resolución</small></span></button>
+                <button class="lightbox-export-button" type="button" data-export-format="polaroid" data-export-kind="image" hidden><span class="lightbox-export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="2.5" width="16" height="19" rx="1"/><rect x="6.5" y="5" width="11" height="11"/><path d="M8 19h8"/></svg></span><span class="lightbox-export-label"><strong>Polaroid</strong><small>PNG · con autor y comentario</small></span></button>
+                <button class="lightbox-export-button" type="button" data-export-format="square" data-export-kind="booth"><span class="lightbox-export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2.5"/><rect x="6" y="6" width="5" height="5" rx=".6"/><rect x="13" y="6" width="5" height="5" rx=".6"/><rect x="6" y="13" width="5" height="5" rx=".6"/><rect x="13" y="13" width="5" height="5" rx=".6"/></svg></span><span class="lightbox-export-label"><strong>Fotomatón 2×2</strong><small>JPG · formato cuadrado</small></span></button>
+                <button class="lightbox-export-button" type="button" data-export-format="strip" data-export-kind="booth"><span class="lightbox-export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="2" width="10" height="20" rx="2"/><rect x="9.5" y="4" width="5" height="3" rx=".4"/><rect x="9.5" y="8.5" width="5" height="3" rx=".4"/><rect x="9.5" y="13" width="5" height="3" rx=".4"/><rect x="9.5" y="17.5" width="5" height="3" rx=".4"/></svg></span><span class="lightbox-export-label"><strong>Fotomatón 1×4</strong><small>JPG · tira vertical</small></span></button>
             </div>
+            <div id="lightbox-photobooth-selection" class="photobooth-selection" hidden>
+                <p id="photobooth-selection-message" role="status" aria-live="polite">Escoge 3 imágenes más para la sesión de fotomatón.</p>
+                <button id="photobooth-confirm" class="photobooth-confirm" type="button" disabled hidden>Confirmar fotomatón</button>
+                <button id="photobooth-cancel" class="photobooth-cancel" type="button">Cancelar selección</button>
+            </div>
+            <div id="lightbox-photo-rail" class="lightbox-photo-rail" aria-label="Fotos de la galería"></div>
         </div>
     </div>
 
@@ -526,6 +574,7 @@
          let galleryBatchLoading = false;
          let galleryRequestToken = 0;
          let galleryLoadObserver = null;
+         let galleryBatchOrderKey = '';
          const GALLERY_BATCH_SIZE = 8;
          const REVEAL_AT = new Date(2026, 11, 1, 9, 0, 0);
                  const GALLERY_PREFERENCES_KEY = 'ireneNachoRetrocarreteGalleryPreferences';
@@ -539,6 +588,15 @@
          let selectedGalleryAuthor = typeof savedGalleryPreferences.author === 'string' ? savedGalleryPreferences.author : '';
          let galleryAuthors = [];
          let currentLightboxPhoto = null;
+         let photoboothSelectionMode = false;
+         let photoboothFormat = 'square';
+         let photoboothSelectedIds = [];
+         let galleryPhotoboothSelectionMode = false;
+                   let galleryPhotoboothSelectedIds = [];
+          let galleryDownloadsInProgress = false;
+          let galleryLongPressTimer = null;
+         let galleryLongPressCard = null;
+         let suppressGalleryClick = false;
                    const webmCanvasPlayers = new WeakMap();
           const webmBlobCache = new Map();
           const webmFrameCache = new Map();
@@ -930,11 +988,16 @@
              setTimeout(() => URL.revokeObjectURL(url), 5000);
          }
          function exportFilename(photo, suffix, extension) {
-             const base = String(photo.guestName || photo.name || 'retrocarrete')
-                 .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9_-]+/gi, '_').replace(/^_+|_+$/g, '') || 'retrocarrete';
-             return `${base}_${suffix}.${extension}`;
+             const date = new Date(photo.timestamp || photo.createdAt || Date.now());
+             const pad = value => String(value).padStart(2, '0');
+             const dateTime = Number.isNaN(date.getTime())
+                 ? 'sin_fecha'
+                 : `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}_${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
+             const id = String(photo.fileId || 'sin_id').replace(/[^a-z0-9_-]/gi, '').slice(-12);
+             const photoNumber = String(Math.max(0, galleryPhotos.indexOf(photo) + 1)).padStart(3, '0');
+             return `foto_I&N_${id}_${dateTime}_${photoNumber}_${suffix}.${extension}`;
          }
-          async function extractExportFramesByPlayback(blob, maxSize = 480) {
+          async function extractExportFramesByPlayback(blob, maxSize = 720, maxFrames = 42) {
               const url = URL.createObjectURL(blob);
               const video = document.createElement('video');
               video.muted = true;
@@ -956,8 +1019,9 @@
                   const outSize = Math.min(maxSize, side);
                   let finished = false;
                   let lastCapturedMediaTime = -1;
+                  const captureInterval = Number.isFinite(video.duration) && video.duration > 0 ? video.duration / maxFrames : 1 / 15;
                   const capture = mediaTime => {
-                      if (finished || Math.abs(mediaTime - lastCapturedMediaTime) < .015) return;
+                      if (finished || frames.length >= maxFrames || Math.abs(mediaTime - lastCapturedMediaTime) < captureInterval) return;
                       lastCapturedMediaTime = mediaTime;
                       const frame = document.createElement('canvas');
                       frame.width = frame.height = outSize;
@@ -1005,13 +1069,9 @@
                   URL.revokeObjectURL(url);
               }
           }
-          async function getLightboxExportFrames(photo) {
-              const isVideo = photo.isWebm || String(photo.mimeType || '').toLowerCase().startsWith('video/');
-              if (isVideo) {
-                  const result = await getPhotoBoomerang(photo, false);
-                  return { frames: result.frames, timestamps: result.timestamps, fps: result.fps };
-              }
-              let cached = lightboxExportCache.get(String(photo.fileId));
+          async function getLightboxPhotoBlob(photo) {
+              const key = String(photo.fileId);
+              let cached = lightboxExportCache.get(key);
               if (!cached) {
                   cached = (async () => {
                       const response = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'retrocarrete_photo_detail', fileId: photo.fileId }) });
@@ -1020,10 +1080,18 @@
                       const bytes = Uint8Array.from(atob(data.base64Data), char => char.charCodeAt(0));
                       return new Blob([bytes], { type: data.mimeType || 'image/jpeg' });
                   })();
-                  lightboxExportCache.set(String(photo.fileId), cached);
+                  lightboxExportCache.set(key, cached);
               }
-              let blob;
-              try { blob = await cached; } catch (error) { lightboxExportCache.delete(String(photo.fileId)); throw error; }
+              try { return await cached; }
+              catch (error) { lightboxExportCache.delete(key); throw error; }
+          }
+          async function getLightboxExportFrames(photo) {
+              const isVideo = photo.isWebm || String(photo.mimeType || '').toLowerCase().startsWith('video/');
+              if (isVideo) {
+                  const blob = await getWebmPhotoBlob(photo);
+                  return extractExportFramesByPlayback(blob, 720, 42);
+              }
+              const blob = await getLightboxPhotoBlob(photo);
               const url = URL.createObjectURL(blob);
               try {
                   const image = new Image();
@@ -1037,6 +1105,77 @@
                       side, side, 0, 0, side, side);
                   return { frames: [frame], timestamps: [0], fps: 12 };
               } finally { URL.revokeObjectURL(url); }
+          }
+          async function createSquarePhotoCanvas(photo) {
+              const blob = await getLightboxPhotoBlob(photo);
+              const url = URL.createObjectURL(blob);
+              try {
+                  const image = new Image();
+                  image.src = url;
+                  await image.decode();
+                  const side = Math.min(image.naturalWidth, image.naturalHeight);
+                  const canvas = document.createElement('canvas');
+                  canvas.width = canvas.height = side;
+                  const context = canvas.getContext('2d', { alpha: false });
+                  if (!context) throw new Error('No se pudo preparar la imagen para descargar.');
+                  context.imageSmoothingEnabled = true;
+                  context.imageSmoothingQuality = 'high';
+                  context.drawImage(image, (image.naturalWidth - side) / 2, (image.naturalHeight - side) / 2, side, side, 0, 0, side, side);
+                  return canvas;
+              } finally { URL.revokeObjectURL(url); }
+          }
+          async function createPolaroidPhotoCanvas(photo) {
+              const square = await createSquarePhotoCanvas(photo);
+              const size = square.width;
+              const padding = Math.max(24, Math.round(size * .055));
+              const card = document.createElement('canvas');
+              card.width = size;
+              card.height = Math.round(size * 1.2);
+              const context = card.getContext('2d');
+              if (!context) throw new Error('No se pudo preparar la polaroid para descargar.');
+              context.fillStyle = '#fffefa';
+              context.fillRect(0, 0, card.width, card.height);
+              context.strokeStyle = '#e8e1d4';
+              context.lineWidth = Math.max(2, Math.round(size / 500));
+              context.strokeRect(context.lineWidth / 2, context.lineWidth / 2, card.width - context.lineWidth, card.height - context.lineWidth);
+              const imageSize = size - padding * 2;
+              context.drawImage(square, padding, padding, imageSize, imageSize);
+              const author = String(photo.guestName || photo.name || 'Invitado');
+              const date = photo.createdAt || (photo.timestamp ? new Intl.DateTimeFormat('es-ES', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(photo.timestamp)) : '');
+              const metaY = padding + imageSize + Math.round(size * .045);
+              context.fillStyle = '#786f61';
+              context.font = `500 ${Math.max(14, Math.round(size * .027))}px Montserrat, sans-serif`;
+              context.textAlign = 'left';
+              context.textBaseline = 'top';
+              context.fillText(`${author}${date ? ` · ${date}` : ''}`, padding, metaY, imageSize * .78);
+              context.textAlign = 'right';
+              context.fillStyle = '#986b61';
+              context.fillText(`♥ ${Number(photo.likes) || 0}`, size - padding, metaY);
+              const caption = String(photo.caption || '').trim();
+              if (caption) {
+                  await document.fonts.load(`600 ${Math.max(18, Math.round(size * .05))}px Caveat`);
+                  context.fillStyle = '#665948';
+                  context.font = `600 ${Math.max(18, Math.round(size * .05))}px Caveat, cursive`;
+                  context.textAlign = 'left';
+                  const maxWidth = imageSize;
+                  const words = caption.split(/\\s+/);
+                  const lines = [];
+                  let line = '';
+                  words.forEach(word => {
+                      const candidate = line ? `${line} ${word}` : word;
+                      if (line && context.measureText(candidate).width > maxWidth) { lines.push(line); line = word; }
+                      else line = candidate;
+                  });
+                  if (line) lines.push(line);
+                  const lineHeight = Math.max(20, Math.round(size * .052));
+                  lines.slice(0, 3).forEach((text, index) => context.fillText(text, padding, metaY + lineHeight + index * lineHeight, maxWidth));
+              }
+              return card;
+          }
+          async function canvasToPng(canvas) {
+              const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+              if (!blob) throw new Error('No se pudo crear el archivo PNG.');
+              return blob;
           }
         function buildMedianCutPalette(samples) {
             function splitBox(pixels) {
@@ -1331,9 +1470,10 @@
               const size = frames[0].width;
               const strip = format === 'strip';
               const pad = strip ? 24 : 22;
+                             const footerHeight = strip ? 110 : 120;
               const canvas = document.createElement('canvas');
               canvas.width = strip ? size + pad * 2 : size * 2 + pad * 3;
-              canvas.height = strip ? size * 4 + pad * 5 + 84 : size * 2 + pad * 3 + 78;
+              canvas.height = strip ? size * 4 + pad * 5 + footerHeight : size * 2 + pad * 3 + footerHeight;
               const ctx = canvas.getContext('2d');
               ctx.fillStyle = '#fffefa';
               ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -1343,49 +1483,300 @@
               picks.forEach((frame, i) => {
                   ctx.drawImage(frame, strip ? pad : pad + (i % 2) * (size + pad), pad + (strip ? i * (size + pad) : Math.floor(i / 2) * (size + pad)), size, size);
               });
-              ctx.fillStyle = '#5c5243';
-              ctx.textAlign = 'center';
-              ctx.font = strip ? '600 34px Caveat, cursive, sans-serif' : '600 36px Caveat, cursive, sans-serif';
-              if (strip) {
-                  ctx.fillText('Irene & Nacho', canvas.width / 2, canvas.height - 46);
-                  ctx.fillStyle = '#8b7b65';
-                  ctx.font = '600 13px Cinzel, serif';
-                  ctx.fillText('01 · 05 · 2027', canvas.width / 2, canvas.height - 20);
-              } else {
-                  ctx.fillText('Irene & Nacho · 01.05.2027', canvas.width / 2, canvas.height - 26);
+
+                             const photoBottom = strip ? size * 4 + pad * 4 : size * 2 + pad * 2;
+               const dateSize = strip ? 21 : 25;
+               const namesSize = strip ? 27 : 38;
+               try {
+                   await document.fonts.load(`600 ${dateSize}px Cinzel`);
+                   await document.fonts.load(`600 ${namesSize}px Cinzel`);
+               } catch (_) {}
+               ctx.fillStyle = '#167f98';
+               ctx.textBaseline = 'middle';
+               if (strip) {
+                   const footerY = photoBottom + pad + 55;
+                   ctx.font = `600 ${dateSize}px Cinzel, serif`;
+                   ctx.textAlign = 'left';
+                   ctx.fillText('01.05.2027', pad, footerY);
+                   ctx.font = `600 ${namesSize}px Cinzel, serif`;
+                   ctx.textAlign = 'right';
+                   ctx.fillText('Irene & Nacho', canvas.width - pad, footerY);
+               } else {
+                   ctx.textAlign = 'center';
+                   ctx.font = `600 ${dateSize}px Cinzel, serif`;
+                   ctx.fillText('01.05.2027', canvas.width / 2, photoBottom + 48);
+                   ctx.font = `600 ${namesSize}px Cinzel, serif`;
+                   ctx.fillText('Irene & Nacho', canvas.width / 2, photoBottom + 105);
+               }
+
+
+              let blob;
+              try {
+                  blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .98));
+              } catch (_) {
+                                     throw new Error('El navegador bloqueó la exportación del fotomatón.');
               }
-              const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .92));
               if (!blob) throw new Error('No se pudo crear la imagen de fotomatón.');
               return blob;
           }
           async function exportLightboxPhoto(format, button) {
               const photo = currentLightboxPhoto;
               if (!photo || button.disabled) return;
-              const originalLabel = button.querySelector('.lightbox-export-label strong').textContent;
               button.disabled = true;
               lightboxStatus.textContent = 'Preparando la descarga…';
               try {
-                  const { frames, timestamps, fps } = await getLightboxExportFrames(photo);
-                  const sequence = frames.length > 1 ? [...frames, ...frames.slice(1, -1).reverse()] : frames;
-                  const fastFps = Math.round(fps * 1.5);
-                  if (format === 'gif') {
-                      const gif = await encodeAdaptiveGif(sequence, fastFps, { size: 380, useDithering: false, maxFrames: 44 });
-                      downloadBlob(gif, exportFilename(photo, 'boomerang_hd', 'gif'));
-                  } else if (format === 'video') {
-                      const video = await exportSequenceToVideo(sequence, fastFps, { cycles: 2, format: 'mp4' });
-                      downloadBlob(video.blob, exportFilename(photo, 'video', video.ext));
+                  if (format === 'original') {
+                      const image = await createSquarePhotoCanvas(photo);
+                      downloadBlob(await canvasToPng(image), exportFilename(photo, 'original_cuadrada', 'png'));
+                  } else if (format === 'polaroid') {
+                      const polaroid = await createPolaroidPhotoCanvas(photo);
+                      downloadBlob(await canvasToPng(polaroid), exportFilename(photo, 'polaroid', 'png'));
                   } else {
-                      const booth = await exportPhotobooth(frames, timestamps, format);
-                      downloadBlob(booth, exportFilename(photo, format === 'square' ? 'fotomaton_cuadrado' : 'fotomaton_1x4', 'jpg'));
+                      const { frames, timestamps, fps } = await getLightboxExportFrames(photo);
+                      const sequence = frames.length > 1 ? [...frames, ...frames.slice(1, -1).reverse()] : frames;
+                      const fastFps = Math.round(fps * 1.5);
+                      if (format === 'gif') {
+                          const gif = await encodeAdaptiveGif(sequence, fastFps, { size: 720, useDithering: false, maxFrames: 42 });
+                          downloadBlob(gif, exportFilename(photo, 'boomerang_hd', 'gif'));
+                      } else if (format === 'video') {
+                          const video = await exportSequenceToVideo(sequence, fastFps, { cycles: 2, format: 'mp4' });
+                          downloadBlob(video.blob, exportFilename(photo, 'video', video.ext));
+                      } else {
+                          const booth = await exportPhotobooth(frames, timestamps, format);
+                          downloadBlob(booth, exportFilename(photo, format === 'square' ? 'fotomaton_cuadrado' : 'fotomaton_1x4', 'jpg'));
+                      }
                   }
                   lightboxStatus.textContent = 'Descarga preparada.';
               } catch (error) {
                   lightboxStatus.textContent = error.message || 'No se pudo preparar la descarga.';
               } finally {
                   button.disabled = false;
-                  button.querySelector('.lightbox-export-label strong').textContent = originalLabel;
               }
           }
+          const lightboxExportButtons = Array.from(document.querySelectorAll('.lightbox-export-button'));
+          function updateLightboxExportOptions(photo) {
+              const isVideo = photo.isWebm || String(photo.mimeType || '').toLowerCase().startsWith('video/');
+              lightboxExportButtons.forEach(button => {
+                  const kind = button.dataset.exportKind;
+                  button.hidden = kind === 'video' ? !isVideo : kind === 'image' ? isVideo : false;
+                  button.disabled = false;
+                  const small = button.querySelector('.lightbox-export-label small');
+                  if (kind === 'booth') small.textContent = button.dataset.exportFormat === 'square' ? 'JPG · formato cuadrado' : 'JPG · tira vertical';
+              });
+          }
+          const lightboxExportGrid = document.querySelector('.lightbox-export-grid');
+          const lightboxPhotoRail = document.getElementById('lightbox-photo-rail');
+          const photoboothSelection = document.getElementById('lightbox-photobooth-selection');
+          const photoboothSelectionMessage = document.getElementById('photobooth-selection-message');
+          const photoboothConfirmButton = document.getElementById('photobooth-confirm');
+          function getPhotoboothRailPhotos() {
+              const likedIds = getLikedPhotos();
+              const photos = galleryPhotos.slice();
+              const sortByLikes = (a, b) => (Number(b.likes) || 0) - (Number(a.likes) || 0);
+              const liked = photos.filter(photo => likedIds.has(String(photo.fileId))).sort(sortByLikes);
+              const others = photos.filter(photo => !likedIds.has(String(photo.fileId))).sort(sortByLikes);
+              return { liked, others };
+          }
+          function renderLightboxPhotoRail() {
+              if (!lightboxPhotoRail) return;
+              const { liked, others } = getPhotoboothRailPhotos();
+              const currentId = String(currentLightboxPhoto?.fileId || '');
+              const likedPhotos = liked.filter(photo => String(photo.fileId) !== currentId);
+              const otherPhotos = others.filter(photo => String(photo.fileId) !== currentId);
+              lightboxPhotoRail.replaceChildren();
+
+              const addHeading = (text, className = '') => {
+                  const heading = document.createElement('span');
+                  heading.className = `lightbox-rail-heading${className ? ` ${className}` : ''}`;
+                  heading.textContent = text;
+                  lightboxPhotoRail.appendChild(heading);
+              };
+              const addPhotos = photos => photos.forEach(photo => {
+                  const button = document.createElement('button');
+                  const id = String(photo.fileId);
+                  const isSelected = photoboothSelectedIds.includes(id);
+                  const isVideo = photo.isWebm || String(photo.mimeType || '').toLowerCase().startsWith('video/');
+                  button.type = 'button';
+                  button.className = `lightbox-rail-item${isSelected ? ' is-selected' : ''}`;
+                  button.dataset.railPhotoId = id;
+                  button.disabled = photoboothSelectionMode && isVideo;
+                  button.setAttribute('aria-label', `${isSelected ? 'Seleccionada: ' : ''}${photo.guestName || photo.name || 'Foto'}${isVideo ? ' · GIF, no seleccionable para el fotomatón' : ''}`);
+                  button.setAttribute('aria-current', String(currentLightboxPhoto === photo));
+                  const image = document.createElement('img');
+                  image.src = isVideo
+                      ? (webmPosterCache.get(`${id}:gallery-poster`) || driveThumbnailUrl(photo.fileId))
+                      : driveThumbnailUrl(photo.fileId);
+                  image.alt = '';
+                  image.loading = 'lazy';
+                  image.decoding = 'async';
+                  button.appendChild(image);
+                  if (isVideo) {
+                      const badge = document.createElement('span');
+                      badge.className = 'webm-badge';
+                      badge.textContent = 'GIF';
+                      badge.setAttribute('aria-hidden', 'true');
+                      button.appendChild(badge);
+                  }
+                  lightboxPhotoRail.appendChild(button);
+              });
+              if (photoboothSelectionMode && currentLightboxPhoto) {
+                  addHeading('Foto actual', 'current');
+                  addPhotos([currentLightboxPhoto]);
+              }
+              if (likedPhotos.length) {
+                  if (photoboothSelectionMode || lightboxPhotoRail.childElementCount) {
+                      const separator = document.createElement('span');
+                      separator.className = 'lightbox-rail-separator';
+                      separator.setAttribute('aria-hidden', 'true');
+                      lightboxPhotoRail.appendChild(separator);
+                  }
+                  addHeading('Tus likes');
+                  addPhotos(likedPhotos);
+              }
+              if (otherPhotos.length) {
+                  if (likedPhotos.length) {
+                      const separator = document.createElement('span');
+                      separator.className = 'lightbox-rail-separator';
+                      separator.setAttribute('aria-hidden', 'true');
+                      lightboxPhotoRail.appendChild(separator);
+                  }
+                  addHeading('Más likes');
+                  addPhotos(otherPhotos);
+              }
+              if (photoboothSelectionMode) {
+                  const count = photoboothSelectedIds.length;
+                  photoboothSelectionMessage.textContent = count < 4
+                      ? `Escoge ${4 - count} imágenes más para la sesión de fotomatón.`
+                      : 'Ya tienes las 4 imágenes para la sesión de fotomatón.';
+                  photoboothConfirmButton.hidden = count !== 4;
+                  photoboothConfirmButton.disabled = count !== 4;
+              }
+          }
+          function startPhotoboothSelection(format) {
+              if (!currentLightboxPhoto) return;
+              photoboothSelectionMode = true;
+              photoboothFormat = format;
+              photoboothSelectedIds = [String(currentLightboxPhoto.fileId)];
+              lightboxExportGrid.hidden = true;
+              photoboothSelection.hidden = false;
+              renderLightboxPhotoRail();
+          }
+          function endPhotoboothSelection() {
+              photoboothSelectionMode = false;
+              photoboothSelectedIds = [];
+              lightboxExportGrid.hidden = false;
+              photoboothSelection.hidden = true;
+              renderLightboxPhotoRail();
+          }
+          lightboxPhotoRail.addEventListener('click', event => {
+              const item = event.target.closest('[data-rail-photo-id]');
+              if (!item) return;
+              const photo = galleryPhotos.find(candidate => String(candidate.fileId) === item.dataset.railPhotoId);
+              if (!photo) return;
+              if (!photoboothSelectionMode) { openGalleryPhoto(photo); return; }
+              if (photo.isWebm || String(photo.mimeType || '').toLowerCase().startsWith('video/')) return;
+              const id = String(photo.fileId);
+              if (photoboothSelectedIds.includes(id)) {
+                  if (id !== String(currentLightboxPhoto?.fileId)) photoboothSelectedIds = photoboothSelectedIds.filter(selected => selected !== id);
+              } else if (photoboothSelectedIds.length < 4) photoboothSelectedIds.push(id);
+              renderLightboxPhotoRail();
+          });
+          async function loadPhotoboothImage(photo) {
+              const blob = await getLightboxPhotoBlob(photo);
+              const url = URL.createObjectURL(blob);
+              try {
+                  const image = new Image();
+                  image.src = url;
+                  await image.decode();
+                  return image;
+              } finally { URL.revokeObjectURL(url); }
+          }
+          async function createPhotoboothFromPhotos(photos, format) {
+              if (photos.some(photo => photo.isWebm || String(photo.mimeType || '').toLowerCase().startsWith('video/'))) {
+                  throw new Error('El fotomatón de varias fotos solo admite imágenes.');
+              }
+              const images = await Promise.all(photos.map(loadPhotoboothImage));
+              const size = Math.min(1200, Math.max(480, ...images.map(image => Math.max(image.naturalWidth, image.naturalHeight))));
+              const frames = images.map(image => {
+                  const frame = document.createElement('canvas');
+                  frame.width = frame.height = size;
+                  const context = frame.getContext('2d', { alpha: false });
+                  if (!context) throw new Error('No se pudo preparar una imagen para el fotomatón.');
+                  context.fillStyle = '#fffefa';
+                  context.fillRect(0, 0, size, size);
+                  const scale = Math.min(size / image.naturalWidth, size / image.naturalHeight);
+                  const width = image.naturalWidth * scale;
+                  const height = image.naturalHeight * scale;
+                  context.imageSmoothingEnabled = true;
+                  context.imageSmoothingQuality = 'high';
+                  context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+                  return frame;
+              });
+              if (frames.some(frame => !frame)) throw new Error('No se pudieron preparar todas las imágenes seleccionadas.');
+              const strip = format === 'strip';
+              const pad = strip ? 24 : 22;
+              const footerHeight = strip ? 110 : 120;
+              const canvas = document.createElement('canvas');
+              canvas.width = strip ? size + pad * 2 : size * 2 + pad * 3;
+              canvas.height = strip ? size * 4 + pad * 5 + footerHeight : size * 2 + pad * 3 + footerHeight;
+              const context = canvas.getContext('2d');
+              if (!context) throw new Error('No se pudo preparar el fotomatón.');
+              context.fillStyle = '#fffefa';
+              context.fillRect(0, 0, canvas.width, canvas.height);
+              context.strokeStyle = '#e2dac8';
+              context.lineWidth = 3;
+              context.strokeRect(1.5, 1.5, canvas.width - 3, canvas.height - 3);
+              frames.forEach((frame, index) => {
+                  const x = strip ? pad : pad + (index % 2) * (size + pad);
+                  const y = pad + (strip ? index * (size + pad) : Math.floor(index / 2) * (size + pad));
+                  context.drawImage(frame, x, y, size, size);
+              });
+              const photoBottom = strip ? size * 4 + pad * 4 : size * 2 + pad * 2;
+              const dateSize = strip ? 21 : 25;
+              const namesSize = strip ? 27 : 38;
+              try { await document.fonts.load(`600 ${dateSize}px Cinzel`); await document.fonts.load(`600 ${namesSize}px Cinzel`); } catch (_) {}
+              context.fillStyle = '#167f98';
+              context.textBaseline = 'middle';
+              if (strip) {
+                  const footerY = photoBottom + pad + 55;
+                  context.font = `600 ${dateSize}px Cinzel, serif`;
+                  context.textAlign = 'left';
+                  context.fillText('01.05.2027', pad, footerY);
+                  context.font = `600 ${namesSize}px Cinzel, serif`;
+                  context.textAlign = 'right';
+                  context.fillText('Irene & Nacho', canvas.width - pad, footerY);
+              } else {
+                  context.textAlign = 'center';
+                  context.font = `600 ${dateSize}px Cinzel, serif`;
+                  context.fillText('01.05.2027', canvas.width / 2, photoBottom + 48);
+                  context.font = `600 ${namesSize}px Cinzel, serif`;
+                  context.fillText('Irene & Nacho', canvas.width / 2, photoBottom + 105);
+              }
+              const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .98));
+              if (!blob) throw new Error('No se pudo crear la imagen de fotomatón.');
+              return blob;
+          }
+          async function confirmPhotobooth() {
+              if (photoboothSelectedIds.length !== 4 || photoboothConfirmButton.disabled) return;
+              photoboothConfirmButton.disabled = true;
+              photoboothSelectionMessage.textContent = 'Preparando tu fotomatón…';
+              try {
+                  const photos = photoboothSelectedIds.map(id => galleryPhotos.find(photo => String(photo.fileId) === id)).filter(Boolean);
+                  const blob = await createPhotoboothFromPhotos(photos, photoboothFormat);
+                  const current = currentLightboxPhoto || photos[0];
+                  downloadBlob(blob, exportFilename(current, photoboothFormat === 'square' ? 'fotomaton_cuadrado' : 'fotomaton_1x4', 'jpg'));
+                  photoboothSelectionMessage.textContent = 'Fotomatón descargado.';
+              } catch (error) {
+                  photoboothSelectionMessage.textContent = error.message || 'No se pudo preparar el fotomatón.';
+              } finally { photoboothConfirmButton.disabled = false; }
+          }
+          photoboothConfirmButton.addEventListener('click', confirmPhotobooth);
+          document.getElementById('photobooth-cancel').addEventListener('click', endPhotoboothSelection);
+          lightboxExportButtons.filter(button => button.dataset.exportKind === 'booth').forEach(button => button.addEventListener('click', () => {
+              const isVideo = currentLightboxPhoto && (currentLightboxPhoto.isWebm || String(currentLightboxPhoto.mimeType || '').toLowerCase().startsWith('video/'));
+              if (isVideo) exportLightboxPhoto(button.dataset.exportFormat, button);
+              else startPhotoboothSelection(button.dataset.exportFormat);
+          }));
 
          async          function startBoomerangCanvas(canvas, source) {
              stopWebmCanvas(canvas);
@@ -1537,6 +1928,7 @@
                  const heading = `${group.name}${isCurrent ? ' (Mis fotos)' : ''}`;
                  return `<h3 class="gallery-section-heading">${escapeHtml(heading)}</h3>${cards}`;
              }).join('');
+             updateGalleryPhotoboothSelectionUI();
                                                        grid.querySelectorAll('img.polaroid-image').forEach(image => {
                    const complete = () => { image.classList.add('is-loaded'); image.previousElementSibling.hidden = true; };
                    const failed = () => { image.previousElementSibling.textContent = 'No se pudo cargar la foto'; image.previousElementSibling.classList.add('load-error'); };
@@ -1591,6 +1983,7 @@
                       photo.likes = latestLikes;
                       syncPhotoLikeButtons(photo);
                   });
+                  renderLightboxPhotoRail();
                   updateLightboxNavigation();
                   if (likesChanged && !stepGallery.hidden) renderGallery();
              } catch (_) {}
@@ -1644,60 +2037,89 @@
             const more = document.getElementById('gallery-more');
             if (!more.hidden) galleryLoadObserver.observe(more);
         }
-        async function loadNextGalleryBatch() {
-            if (galleryBatchLoading || !galleryHasMore || stepGallery.hidden) return;
-            const token = galleryRequestToken;
-            const offset = galleryNextOffset;
-            const more = document.getElementById('gallery-more');
-            const moreStatus = document.getElementById('gallery-more-status');
-            const moreButton = document.getElementById('gallery-more-button');
-            galleryBatchLoading = true;
-            if (offset > 0) {
-                more.hidden = false;
-                moreStatus.textContent = 'Cargando más fotos…';
-                moreButton.disabled = true;
-            }
-            try {
-                const response = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'retrocarrete_gallery', offset, limit: GALLERY_BATCH_SIZE }) });
-                if (!response.ok) throw new Error('No se pudo conectar con la galería.');
-                const data = await response.json();
-                if (token !== galleryRequestToken || stepGallery.hidden) return;
-                if (!Array.isArray(data.photos)) throw new Error(data.error || 'La galería no está disponible.');
-                const newPhotos = data.photos.map(photo => ({ ...photo, sortTimestamp: photo.timestamp || photo.createdAt }));
-                galleryPhotos = galleryPhotos.concat(newPhotos);
-                galleryNextOffset += newPhotos.length;
-                galleryHasMore = Boolean(data.hasMore);
-                buildGalleryAuthors();
-                const selectedAuthor = galleryAuthors.find(author => author.identity === selectedGalleryAuthor);
-                galleryAuthorSearch.value = selectedAuthor ? selectedAuthor.name : (selectedGalleryAuthor ? galleryAuthorSearch.value : '');
-                const photoCount = Number(data.totalCount) || galleryPhotos.length;
-                const contributorCount = Number(data.contributorCount) || 0;
-                document.getElementById('gallery-summary').textContent = `${photoCount} ${photoCount === 1 ? 'foto subida' : 'fotos subidas'} · ${contributorCount} ${contributorCount === 1 ? 'persona distinta ha' : 'personas distintas han'} subido fotos`;
-                renderGallery();
-                more.hidden = !galleryHasMore;
-                moreStatus.textContent = '';
-                if (galleryHasMore) watchGalleryBatches();
-                else if (galleryLoadObserver) galleryLoadObserver.disconnect();
-            } catch (error) {
-                if (token !== galleryRequestToken) return;
-                if (!galleryPhotos.length) {
-                    document.getElementById('gallery-summary').textContent = error.message || 'No se pudo cargar la galería.';
-                    document.getElementById('gallery-grid').innerHTML = `<div class="gallery-empty">${escapeHtml(error.message || 'No se pudo cargar la galería.')}</div>`;
-                    more.hidden = true;
-                } else {
-                    more.hidden = false;
-                    moreStatus.textContent = error.message || 'No se pudieron cargar más fotos.';
-                    moreButton.disabled = false;
-                    moreButton.textContent = 'Reintentar';
-                }
-            } finally {
-                if (token === galleryRequestToken) {
-                    galleryBatchLoading = false;
-                    moreButton.disabled = false;
-                    if (moreButton.textContent === 'Reintentar') moreButton.textContent = 'Cargar más fotos';
-                }
-            }
-        }
+                 function getGalleryBatchOrderKey() {
+             return `${gallerySort}:${gallerySortDirection}:${selectedPerson ? `${selectedPerson.groupId}:${selectedPerson.personId}` : ''}`;
+         }
+         function scheduleBackgroundGalleryBatch() {
+             if (!galleryHasMore || stepGallery.hidden) return;
+             setTimeout(() => loadNextGalleryBatch({ background: true }), 220);
+         }
+         async function loadNextGalleryBatch(options = {}) {
+             const background = Boolean(options.background);
+             if (galleryBatchLoading || !galleryHasMore || stepGallery.hidden) return;
+             const token = galleryRequestToken;
+             const orderKey = getGalleryBatchOrderKey();
+             if (galleryBatchOrderKey !== orderKey) {
+                 galleryBatchOrderKey = orderKey;
+                 galleryNextOffset = 0;
+                 galleryHasMore = true;
+             }
+             const offset = galleryNextOffset;
+             const more = document.getElementById('gallery-more');
+             const moreStatus = document.getElementById('gallery-more-status');
+             const moreButton = document.getElementById('gallery-more-button');
+             galleryBatchLoading = true;
+             if (offset > 0 && !background) {
+                 more.hidden = false;
+                 moreStatus.textContent = 'Cargando más fotos…';
+                 moreButton.disabled = true;
+             }
+             try {
+                 const response = await fetch(API_URL, { method: 'POST', body: JSON.stringify({
+                     action: 'retrocarrete_gallery', offset, limit: GALLERY_BATCH_SIZE,
+                     sort: gallerySort, direction: gallerySortDirection,
+                     likedFileIds: Array.from(getLikedPhotos()),
+                     currentGroupId: selectedPerson ? selectedPerson.groupId : '',
+                     currentPersonId: selectedPerson ? selectedPerson.personId : ''
+                 }) });
+                 if (!response.ok) throw new Error('No se pudo conectar con la galería.');
+                 const data = await response.json();
+                 if (token !== galleryRequestToken || stepGallery.hidden) return;
+                 if (orderKey !== getGalleryBatchOrderKey()) return;
+                 if (!Array.isArray(data.photos)) throw new Error(data.error || 'La galería no está disponible.');
+                 const knownIds = new Set(galleryPhotos.map(photo => String(photo.fileId)));
+                 const newPhotos = data.photos
+                     .filter(photo => !knownIds.has(String(photo.fileId)))
+                     .map(photo => ({ ...photo, sortTimestamp: photo.timestamp || photo.createdAt }));
+                 galleryPhotos = galleryPhotos.concat(newPhotos);
+                 galleryNextOffset += data.photos.length;
+                 galleryHasMore = Boolean(data.hasMore);
+                 buildGalleryAuthors();
+                 renderLightboxPhotoRail();
+                 const selectedAuthor = galleryAuthors.find(author => author.identity === selectedGalleryAuthor);
+                 galleryAuthorSearch.value = selectedAuthor ? selectedAuthor.name : (selectedGalleryAuthor ? galleryAuthorSearch.value : '');
+                 const photoCount = Number(data.totalCount) || galleryPhotos.length;
+                 const contributorCount = Number(data.contributorCount) || 0;
+                 document.getElementById('gallery-summary').textContent = `${photoCount} ${photoCount === 1 ? 'foto subida' : 'fotos subidas'} · ${contributorCount} ${contributorCount === 1 ? 'persona distinta ha' : 'personas distintas han'} subido fotos`;
+                 if (galleryLightbox.hidden) renderGallery();
+                 more.hidden = true;
+                 moreStatus.textContent = '';
+                 if (galleryHasMore) {
+                     watchGalleryBatches();
+                     scheduleBackgroundGalleryBatch();
+                 } else if (galleryLoadObserver) galleryLoadObserver.disconnect();
+             } catch (error) {
+                 if (token !== galleryRequestToken) return;
+                 if (!galleryPhotos.length) {
+                     document.getElementById('gallery-summary').textContent = error.message || 'No se pudo cargar la galería.';
+                     document.getElementById('gallery-grid').innerHTML = `<div class="gallery-empty">${escapeHtml(error.message || 'No se pudo cargar la galería.')}</div>`;
+                     more.hidden = true;
+                 } else {
+                     more.hidden = false;
+                     moreStatus.textContent = error.message || 'No se pudieron cargar más fotos.';
+                     moreButton.disabled = false;
+                     moreButton.textContent = 'Reintentar';
+                 }
+             } finally {
+                 if (token === galleryRequestToken) {
+                     galleryBatchLoading = false;
+                     moreButton.disabled = false;
+                     if (moreButton.textContent === 'Reintentar') moreButton.textContent = 'Cargar más fotos';
+                     if (stepGallery.hidden) return;
+                     if (galleryBatchOrderKey !== getGalleryBatchOrderKey()) scheduleBackgroundGalleryBatch();
+                 }
+             }
+         }
         async function openGallery() {
             stepSearch.hidden = true;
             stepCamera.hidden = true;
@@ -1705,9 +2127,10 @@
             document.getElementById('view-gallery').textContent = 'Volver';
             galleryRequestToken++;
             galleryPhotos = [];
-            galleryNextOffset = 0;
-            galleryHasMore = true;
-            galleryBatchLoading = false;
+                         galleryNextOffset = 0;
+             galleryHasMore = true;
+             galleryBatchOrderKey = '';
+             galleryBatchLoading = false;
             if (galleryLoadObserver) galleryLoadObserver.disconnect();
             document.getElementById('gallery-summary').textContent = '';
             document.getElementById('gallery-grid').innerHTML = '<div class="gallery-loading" role="status" aria-live="polite">Cargando fotos…</div>';
@@ -1727,8 +2150,7 @@
                   const lightboxVideoCanvas = document.getElementById('lightbox-video-canvas');
          const lightboxStatus = document.getElementById('lightbox-status');
 
-        const lightboxExportButtons = Array.from(document.querySelectorAll('.lightbox-export-button'));
-                 const gallerySortSelect = document.getElementById('gallery-sort');
+                          const gallerySortSelect = document.getElementById('gallery-sort');
          const gallerySortDropdown = document.getElementById('gallery-sort-dropdown');
          const gallerySortTrigger = document.getElementById('gallery-sort-trigger');
          const gallerySortTriggerLabel = document.getElementById('gallery-sort-trigger-label');
@@ -1759,16 +2181,18 @@
              gallerySortSelect.value = gallerySort;
              syncGallerySortDropdown();
              setGallerySortDropdownOpen(false);
-             saveGalleryPreferences();
-             renderGallery();
-         }));
-         gallerySortDirectionButton.addEventListener('click', () => {
+                           saveGalleryPreferences();
+              renderGallery();
+              if (galleryBatchOrderKey !== getGalleryBatchOrderKey()) loadNextGalleryBatch({ background: true });
+          }));
+          gallerySortDirectionButton.addEventListener('click', () => {
              gallerySortDirection = gallerySortDirection === 'desc' ? 'asc' : 'desc';
              updateGallerySortDirectionButton();
-             saveGalleryPreferences();
-             renderGallery();
-         });
-         const galleryAuthorSearch = document.getElementById('gallery-author-search');
+                           saveGalleryPreferences();
+              renderGallery();
+              if (galleryBatchOrderKey !== getGalleryBatchOrderKey()) loadNextGalleryBatch({ background: true });
+          });
+          const galleryAuthorSearch = document.getElementById('gallery-author-search');
          const galleryAuthorResults = document.getElementById('gallery-author-results');
          galleryAuthorSearch.addEventListener('focus', () => renderGalleryAuthorResults(galleryAuthorSearch.value === (galleryAuthors.find(author => author.identity === selectedGalleryAuthor) || {}).name ? '' : galleryAuthorSearch.value));
          galleryAuthorSearch.addEventListener('input', () => {
@@ -1801,7 +2225,142 @@
              if (event.key === 'Escape') setGallerySortDropdownOpen(false);
          });
 
-        document.getElementById('gallery-grid').addEventListener('click', event => {
+        const galleryGrid = document.getElementById('gallery-grid');
+        const galleryPhotoboothTools = document.getElementById('gallery-photobooth-tools');
+        const galleryPhotoboothMessage = document.getElementById('gallery-photobooth-message');
+                 const galleryPhotoboothFormatButtons = Array.from(galleryPhotoboothTools.querySelectorAll('[data-gallery-booth-format]'));
+         const galleryDownloadAllButton = galleryPhotoboothTools.querySelector('[data-gallery-download-all]');
+         const galleryPhotoboothCancelButton = document.getElementById('gallery-photobooth-cancel');
+         function isPhotoboothVideo(photo) {
+            return Boolean(photo && (photo.isWebm || String(photo.mimeType || '').toLowerCase().startsWith('video/')));
+        }
+        function updateGalleryPhotoboothSelectionUI() {
+            stepGallery.classList.toggle('photobooth-selecting', galleryPhotoboothSelectionMode);
+            galleryPhotoboothTools.hidden = !galleryPhotoboothSelectionMode;
+            galleryGrid.querySelectorAll('[data-gallery-card]').forEach(card => {
+                const photo = galleryPhotos[Number(card.dataset.galleryCard)];
+                card.classList.toggle('photobooth-selected', Boolean(photo && galleryPhotoboothSelectedIds.includes(String(photo.fileId))));
+            });
+                         const count = galleryPhotoboothSelectedIds.length;
+             if (count === 0) galleryPhotoboothMessage.textContent = 'Selecciona las fotos que quieras descargar.';
+             else if (count < 4) galleryPhotoboothMessage.textContent = `${count} ${count === 1 ? 'imagen seleccionada' : 'imágenes seleccionadas'}. Puedes añadir ${4 - count} más para el fotomatón o descargar las originales.`;
+             else if (count === 4) galleryPhotoboothMessage.textContent = '4 imágenes seleccionadas. Genera un fotomatón o descarga las originales.';
+             else galleryPhotoboothMessage.textContent = `${count} imágenes seleccionadas. El fotomatón solo está disponible con 4; puedes descargar las originales.`;
+             galleryPhotoboothFormatButtons.forEach(button => { button.hidden = count !== 4; button.disabled = galleryDownloadsInProgress; });
+             galleryDownloadAllButton.hidden = count === 0;
+             galleryDownloadAllButton.disabled = galleryDownloadsInProgress;
+             galleryPhotoboothCancelButton.disabled = galleryDownloadsInProgress;
+        }
+        function startGalleryPhotoboothSelection(photo) {
+            if (!photo || isPhotoboothVideo(photo) || Date.now() < REVEAL_AT.getTime()) return;
+            galleryPhotoboothSelectionMode = true;
+            galleryPhotoboothSelectedIds = [String(photo.fileId)];
+            updateGalleryPhotoboothSelectionUI();
+        }
+                 function toggleGalleryPhotoboothPhoto(photo) {
+             if (!photo || isPhotoboothVideo(photo) || galleryDownloadsInProgress) return;
+             const id = String(photo.fileId);
+             if (galleryPhotoboothSelectedIds.includes(id)) galleryPhotoboothSelectedIds = galleryPhotoboothSelectedIds.filter(selected => selected !== id);
+             else galleryPhotoboothSelectedIds.push(id);
+             updateGalleryPhotoboothSelectionUI();
+         }
+                 function cancelGalleryPhotoboothSelection() {
+             if (galleryDownloadsInProgress) return;
+             galleryPhotoboothSelectionMode = false;
+             galleryPhotoboothSelectedIds = [];
+             galleryPhotoboothFormatButtons.forEach(button => { button.hidden = true; button.disabled = false; });
+             galleryDownloadAllButton.hidden = true;
+             galleryDownloadAllButton.disabled = false;
+             updateGalleryPhotoboothSelectionUI();
+         }
+         function originalImageExtension(photo, blob) {
+             const mimeType = String(blob.type || photo.mimeType || '').toLowerCase().split(';')[0].trim();
+             const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif', 'image/bmp': 'bmp', 'image/heic': 'heic', 'image/heif': 'heif' };
+             return extensions[mimeType] || 'jpg';
+         }
+         async function downloadSelectedGalleryPhotos() {
+             if (galleryDownloadsInProgress || !galleryPhotoboothSelectedIds.length) return;
+             const photos = galleryPhotoboothSelectedIds
+                 .map(id => galleryPhotos.find(photo => String(photo.fileId) === id))
+                 .filter(photo => photo && !isPhotoboothVideo(photo));
+             if (!photos.length) return;
+             galleryDownloadsInProgress = true;
+             updateGalleryPhotoboothSelectionUI();
+             let downloaded = 0;
+             let failed = 0;
+             try {
+                 for (let index = 0; index < photos.length; index++) {
+                     const photo = photos[index];
+                     galleryPhotoboothMessage.textContent = `Preparando descarga ${index + 1} de ${photos.length}…`;
+                     try {
+                         const blob = await getLightboxPhotoBlob(photo);
+                         downloadBlob(blob, exportFilename(photo, 'original', originalImageExtension(photo, blob)));
+                         downloaded++;
+                     } catch (_) { failed++; }
+                     if (index < photos.length - 1) await delay(400);
+                 }
+             } finally {
+                 galleryDownloadsInProgress = false;
+                 updateGalleryPhotoboothSelectionUI();
+                 galleryPhotoboothMessage.textContent = `${downloaded} de ${photos.length} ${photos.length === 1 ? 'imagen descargada' : 'imágenes descargadas'}.${failed ? ` ${failed} no se ${failed === 1 ? 'pudo' : 'pudieron'} descargar.` : ''}`;
+             }
+         }
+         galleryDownloadAllButton.addEventListener('click', downloadSelectedGalleryPhotos);
+                  async function generateGalleryPhotobooth(format, clickedButton) {
+             if (galleryPhotoboothSelectedIds.length !== 4 || clickedButton.disabled || galleryDownloadsInProgress) return;
+            galleryPhotoboothFormatButtons.forEach(button => { button.disabled = true; });
+            galleryPhotoboothMessage.textContent = 'Preparando tu fotomatón…';
+            try {
+                const photos = galleryPhotoboothSelectedIds.map(id => galleryPhotos.find(photo => String(photo.fileId) === id)).filter(Boolean);
+                if (photos.length !== 4) throw new Error('No se encontraron las cuatro imágenes seleccionadas.');
+                const blob = await createPhotoboothFromPhotos(photos, format);
+                downloadBlob(blob, exportFilename(photos[0], format === 'square' ? 'fotomaton_cuadrado' : 'fotomaton_1x4', 'jpg'));
+                galleryPhotoboothMessage.textContent = 'Fotomatón descargado.';
+            } catch (error) {
+                galleryPhotoboothMessage.textContent = error.message || 'No se pudo preparar el fotomatón.';
+            } finally {
+                galleryPhotoboothFormatButtons.forEach(button => { button.disabled = false; });
+            }
+        }
+        galleryPhotoboothFormatButtons.forEach(button => button.addEventListener('click', () => generateGalleryPhotobooth(button.dataset.galleryBoothFormat, button)));
+        document.getElementById('gallery-photobooth-cancel').addEventListener('click', cancelGalleryPhotoboothSelection);
+        galleryGrid.addEventListener('pointerdown', event => {
+            const card = event.target.closest('[data-gallery-card]');
+            if (!card || event.target.closest('.like-button') || galleryPhotoboothSelectionMode || Date.now() < REVEAL_AT.getTime()) return;
+            const photo = galleryPhotos[Number(card.dataset.galleryCard)];
+            if (!photo || isPhotoboothVideo(photo)) return;
+            galleryLongPressCard = card;
+            clearTimeout(galleryLongPressTimer);
+            galleryLongPressTimer = setTimeout(() => {
+                if (!galleryLongPressCard || !galleryLongPressCard.isConnected) return;
+                startGalleryPhotoboothSelection(photo);
+                suppressGalleryClick = true;
+                setTimeout(() => { suppressGalleryClick = false; }, 900);
+                galleryLongPressTimer = null;
+            }, 700);
+        });
+        galleryGrid.addEventListener('pointermove', event => {
+            if (!galleryLongPressTimer) return;
+            if (Math.abs(event.movementX) > 10 || Math.abs(event.movementY) > 10) {
+                clearTimeout(galleryLongPressTimer);
+                galleryLongPressTimer = null;
+                galleryLongPressCard = null;
+            }
+        });
+        const clearGalleryLongPress = () => {
+            if (galleryLongPressTimer) clearTimeout(galleryLongPressTimer);
+            galleryLongPressTimer = null;
+            galleryLongPressCard = null;
+        };
+        galleryGrid.addEventListener('pointerup', clearGalleryLongPress);
+        galleryGrid.addEventListener('pointercancel', clearGalleryLongPress);
+        galleryGrid.addEventListener('click', event => {
+            if (suppressGalleryClick) { event.preventDefault(); event.stopPropagation(); suppressGalleryClick = false; return; }
+            if (galleryPhotoboothSelectionMode) {
+                const selectedButton = event.target.closest('[data-photo-index]');
+                if (selectedButton) toggleGalleryPhotoboothPhoto(galleryPhotos[Number(selectedButton.dataset.photoIndex)]);
+                return;
+            }
             const likeButton = event.target.closest('[data-like-index]');
             if (likeButton) {
                 event.preventDefault();
@@ -1814,7 +2373,8 @@
             openGalleryPhoto(galleryPhotos[Number(button.dataset.photoIndex)]);
         });
         let lastPhotoTap = { id: '', at: 0 };
-        document.getElementById('gallery-grid').addEventListener('touchend', event => {
+        galleryGrid.addEventListener('touchend', event => {
+            if (galleryPhotoboothSelectionMode) return;
             const card = event.target.closest('[data-gallery-card]');
             if (!card || event.target.closest('.like-button')) return;
             const index = Number(card.dataset.galleryCard);
@@ -1827,7 +2387,8 @@
                 lastPhotoTap = { id: '', at: 0 };
             } else lastPhotoTap = { id: photo ? photo.fileId : '', at: now };
         }, { passive: false });
-        document.getElementById('gallery-grid').addEventListener('dblclick', event => {
+        galleryGrid.addEventListener('dblclick', event => {
+            if (galleryPhotoboothSelectionMode) return;
             const card = event.target.closest('[data-gallery-card]');
             if (!card || event.target.closest('.like-button')) return;
             const index = Number(card.dataset.galleryCard);
@@ -1889,6 +2450,8 @@
             currentLightboxPhoto = photo;
             galleryLightbox.hidden = false;
             updateLightboxNavigation();
+            updateLightboxExportOptions(photo);
+            renderLightboxPhotoRail();
             refreshGalleryLikes();
                          lightboxImage.classList.remove('is-loaded');
              lightboxImage.hidden = false;
@@ -1943,8 +2506,12 @@
              }
         }
         document.getElementById('lightbox-like').addEventListener('click', event => togglePhotoLike(currentLightboxPhoto, event.currentTarget));
-        lightboxExportButtons.forEach(button => button.addEventListener('click', () => exportLightboxPhoto(button.dataset.exportFormat, button)));
+                 lightboxExportButtons.forEach(button => {
+             if (button.dataset.exportKind !== 'booth') button.addEventListener('click', () => exportLightboxPhoto(button.dataset.exportFormat, button));
+         });
+
                           function closeGalleryLightbox() {
+              endPhotoboothSelection();
               galleryLightbox.hidden = true;
               stopWebmCanvas(lightboxVideoCanvas);
               lightboxVideoCanvas.hidden = true;
@@ -2256,6 +2823,7 @@
         boomerangModeButton.addEventListener('click', () => {
             if (uploadInProgress || boomerangRecorder) return;
             boomerangMode = !boomerangMode;
+            if (boomerangMode) setCameraFilter('classic');
             filterControls.hidden = boomerangMode;
             filterControls.setAttribute('aria-hidden', String(boomerangMode));
             boomerangModeButton.setAttribute('aria-pressed', String(boomerangMode));
