@@ -163,10 +163,11 @@
         .gallery-page:not(.revealed) .polaroid-caption { filter: blur(5px); user-select: none; }
         .gallery-page:not(.revealed) .like-button { display: none; }
         .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 145px), 1fr)); align-items: start; gap: clamp(6px, 2vw, 14px); padding-bottom: 16px; }
-        .gallery-section-heading { grid-column: 1 / -1; margin: 10px 0 0; padding: 0 2px 6px; border-bottom: 1px solid var(--border-subtle); color: var(--accent-strong); font: 600 13px 'Cinzel',serif; }
-         .gallery-section-heading:first-child { margin-top: 0; }
+                 .gallery-section-heading { grid-column: 1 / -1; margin: 10px 0 0; padding: 0 2px 6px; border-bottom: 1px solid var(--border-subtle); color: var(--accent-strong); font: 600 13px 'Cinzel',serif; }
+         .gallery-section-heading.other-authors-start { margin-top: 30px; padding-top: 12px; border-top: 2px solid var(--border-subtle); }
+          .gallery-section-heading:first-child { margin-top: 0; }
          .gallery-card { min-width: 0; container-type: inline-size; }
-         .polaroid { display: flex; flex-direction: column; width: 100%; max-width: 340px; min-width: 0; min-height: 0; aspect-ratio: 5 / 6; margin: 0 auto; padding: clamp(5px, 4cqi, 18px) clamp(5px, 4cqi, 18px) clamp(7px, 5cqi, 22px); overflow: hidden; border: 1px solid #e8e1d4; color: #514b40; background: #fffefa; box-shadow: 0 5px 14px rgba(30,25,15,.1); }
+         .polaroid { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 340px; min-width: 0; min-height: 0; aspect-ratio: 5 / 6; margin: 0 auto; padding: clamp(5px, 4cqi, 18px) clamp(5px, 4cqi, 18px) clamp(7px, 5cqi, 22px); overflow: hidden; border: 1px solid #e8e1d4; color: #514b40; background: #fffefa; box-shadow: 0 5px 14px rgba(30,25,15,.1); }
         .gallery-card:nth-child(even) .polaroid { transform: rotate(.5deg); }
         .polaroid-frame { position: relative; flex: 0 0 auto; width: 100%; aspect-ratio: 1 / 1; align-self: center; overflow: hidden; background: #e9e2d3; }
                  .polaroid-image { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s ease; }
@@ -458,7 +459,7 @@
                 <div class="gallery-photobooth-actions">
                     <button type="button" data-gallery-booth-format="square" hidden>Generar fotomatón 2×2</button>
                     <button type="button" data-gallery-booth-format="strip" hidden>Generar fotomatón 1×4</button>
-                    <button type="button" data-gallery-download-all hidden>Descargar todas</button>
+                    <button type="button" data-gallery-download-all hidden>Descargar selección (ZIP)</button>
                     <button id="gallery-photobooth-cancel" type="button">Cancelar selección</button>
                 </div>
             </div>
@@ -1814,6 +1815,69 @@
              const name = String(photo.guestName || photo.name || 'Invitado');
              return photo.groupId && photo.personId ? `${photo.groupId}:${photo.personId}` : `name:${name}`;
          }
+                   function getCurrentGalleryAuthorIdentity() {
+              let person = selectedPerson;
+              if (!person) {
+                  try { person = JSON.parse(localStorage.getItem(PERSON_KEY) || 'null'); } catch (_) {}
+              }
+              if (!person) return '';
+              if (person.groupId && person.personId) return `${String(person.groupId)}:${String(person.personId)}`;
+              return person.name ? `name:${String(person.name)}` : '';
+          }
+          function getGalleryPhotoTime(photo) {
+              const timestamp = Date.parse(photo.sortTimestamp || photo.timestamp || '');
+              return Number.isFinite(timestamp) ? timestamp : 0;
+          }
+          function getGalleryHourLabel(timestamp) {
+              if (!timestamp) return 'Fecha desconocida';
+              const date = new Date(timestamp);
+              const dateLabel = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium' }).format(date);
+              const hour = String(date.getHours()).padStart(2, '0');
+              return `${dateLabel} · ${hour}:00–${hour}:59`;
+          }
+                              function getGalleryAuthorSurname(name) {
+               const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+               return parts.length > 1 ? parts.slice(1).join(' ') : (parts[0] || '');
+           }
+           function compareGalleryAuthors(a, b, direction = 1) {
+               const surnameOrder = getGalleryAuthorSurname(a.name).localeCompare(getGalleryAuthorSurname(b.name), 'es', { sensitivity: 'base' });
+               return direction * (surnameOrder || a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }) || a.identity.localeCompare(b.identity, 'es'));
+           }
+          function getCurrentGalleryPerson() {
+              let person = selectedPerson;
+              if (!person) {
+                  try { person = JSON.parse(localStorage.getItem(PERSON_KEY) || 'null'); } catch (_) {}
+              }
+              return person;
+          }
+          function isCurrentGalleryAuthor(author, person) {
+              if (!person) return false;
+              if (person.groupId && author.groupId && String(author.groupId) === String(person.groupId)) return true;
+              return Boolean(person.personId && author.identity === `${String(person.groupId)}:${String(person.personId)}`);
+          }
+          function orderGalleryAuthors(authors, direction) {
+              const person = getCurrentGalleryPerson();
+              const currentIdentity = getCurrentGalleryAuthorIdentity();
+              const isInCurrentInvitation = author => Boolean(person && person.groupId && author.groupId && String(person.groupId) === String(author.groupId));
+              const currentAuthor = authors.find(author => author.identity === currentIdentity);
+              const invitedAuthors = authors
+                  .filter(author => isInCurrentInvitation(author) && author !== currentAuthor)
+                  .sort((a, b) => compareGalleryAuthors(a, b, direction));
+              const otherAuthors = authors
+                  .filter(author => author !== currentAuthor && !isInCurrentInvitation(author))
+                  .sort((a, b) => compareGalleryAuthors(a, b, direction));
+              const ownAuthors = [...(currentAuthor ? [currentAuthor] : []), ...invitedAuthors];
+              const groups = [];
+              if (ownAuthors.length) {
+                  groups.push({ identity: 'current-invitation', name: 'Tus fotos', showHeading: true, sectionOnly: true, photos: [] });
+                  ownAuthors.forEach(author => groups.push({ ...author, showHeading: true }));
+              }
+                             return groups.concat(otherAuthors.map((author, index) => ({
+                   ...author,
+                   showHeading: true,
+                   startsOtherAuthors: ownAuthors.length > 0 && index === 0
+               })));
+          }
          function buildGalleryAuthors() {
              const byIdentity = new Map();
              galleryPhotos.forEach(photo => {
@@ -1863,37 +1927,40 @@
              visiblePhotos.forEach(photo => {
                  const identity = galleryPhotoIdentity(photo);
                  const name = String(photo.guestName || photo.name || 'Invitado');
-                 if (!authorsByIdentity.has(identity)) authorsByIdentity.set(identity, { identity, name, photos: [], totalLikes: 0 });
+                                   if (!authorsByIdentity.has(identity)) authorsByIdentity.set(identity, { identity, name, groupId: photo.groupId ? String(photo.groupId) : '', photos: [], totalLikes: 0 });
                  const author = authorsByIdentity.get(identity);
                  author.photos.push(photo);
                  author.totalLikes += Math.max(0, Number(photo.likes) || 0);
              });
-             let displayGroups;
-             if (gallerySort === 'user') {
-                 const direction = gallerySortDirection === 'asc' ? 1 : -1;
-                 displayGroups = Array.from(authorsByIdentity.values()).sort((a, b) => {
-                     const currentIdentity = selectedPerson ? `${selectedPerson.groupId}:${selectedPerson.personId}` : '';
-                     const aIsCurrent = Boolean(currentIdentity && a.identity === currentIdentity);
-                     const bIsCurrent = Boolean(currentIdentity && b.identity === currentIdentity);
-                     if (aIsCurrent !== bIsCurrent) return aIsCurrent ? -1 : 1;
-                     return direction * (b.totalLikes - a.totalLikes) || a.name.localeCompare(b.name, 'es');
-                 });
-                              } else {
-                 const direction = gallerySortDirection === 'asc' ? 1 : -1;
-                 const sorted = visiblePhotos.slice().sort((a, b) => {
-                     const dateOrder = new Date(a.sortTimestamp || 0) - new Date(b.sortTimestamp || 0);
-                     if (gallerySort === 'likes') return direction * ((Number(a.likes) || 0) - (Number(b.likes) || 0)) || direction * dateOrder;
-                     return direction * dateOrder;
-                 });
-                 if (gallerySort === 'likes') {
-                     const likedIds = getLikedPhotos();
-                     const myLikes = sorted.filter(photo => likedIds.has(String(photo.fileId)));
-                     const otherPhotos = sorted.filter(photo => !likedIds.has(String(photo.fileId)));
-                     displayGroups = [];
-                     if (myLikes.length) displayGroups.push({ name: 'Tus likes', photos: myLikes, showHeading: true });
-                     if (otherPhotos.length) displayGroups.push({ name: 'Más populares', photos: otherPhotos, showHeading: true });
-                 } else displayGroups = [{ name: '', photos: sorted, showHeading: false }];
-             }
+                           let displayGroups;
+              const direction = gallerySortDirection === 'asc' ? 1 : -1;
+              const sortedByTime = photos => photos.slice().sort((a, b) => direction * (getGalleryPhotoTime(a) - getGalleryPhotoTime(b)));
+                             if (gallerySort === 'user') {
+                   const authorGroups = Array.from(authorsByIdentity.values()).map(author => ({
+                       ...author,
+                       photos: sortedByTime(author.photos)
+                   }));
+                   displayGroups = orderGalleryAuthors(authorGroups, direction);
+              } else if (gallerySort === 'likes') {
+                  const sorted = visiblePhotos.slice().sort((a, b) => direction * ((Number(a.likes) || 0) - (Number(b.likes) || 0)) || direction * (getGalleryPhotoTime(a) - getGalleryPhotoTime(b)));
+                  const likedIds = getLikedPhotos();
+                  const myLikes = sorted.filter(photo => likedIds.has(String(photo.fileId)));
+                  const otherPhotos = sorted.filter(photo => !likedIds.has(String(photo.fileId)));
+                  displayGroups = [];
+                  if (myLikes.length) displayGroups.push({ name: 'Tus likes', photos: myLikes, showHeading: true });
+                  if (otherPhotos.length) displayGroups.push({ name: 'Más populares', photos: otherPhotos, showHeading: true });
+              } else {
+                  const sorted = sortedByTime(visiblePhotos);
+                  const hourlyGroups = new Map();
+                  sorted.forEach(photo => {
+                      const timestamp = getGalleryPhotoTime(photo);
+                      const date = new Date(timestamp);
+                      const key = timestamp ? `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}-${date.getHours()}` : 'unknown';
+                      if (!hourlyGroups.has(key)) hourlyGroups.set(key, { name: getGalleryHourLabel(timestamp), photos: [], showHeading: true });
+                      hourlyGroups.get(key).photos.push(photo);
+                  });
+                  displayGroups = Array.from(hourlyGroups.values());
+              }
              const likedPhotos = getLikedPhotos();
              const renderCards = photos => photos.map(photo => {
                  const photoIndex = galleryPhotos.indexOf(photo);
@@ -1919,15 +1986,13 @@
                      <p class="polaroid-caption">${escapeHtml(photo.caption || '')}</p>
                  </div></article>`;
              }).join('');
-             grid.innerHTML = displayGroups.map(group => {
-                 const direction = gallerySortDirection === 'asc' ? 1 : -1;
-                 const photos = gallerySort === 'user' ? group.photos.slice().sort((a, b) => direction * (new Date(a.sortTimestamp || 0) - new Date(b.sortTimestamp || 0))) : group.photos;
-                 const cards = renderCards(photos);
-                 if (!group.showHeading && gallerySort !== 'user') return cards;
-                 const isCurrent = selectedPerson && group.identity === `${selectedPerson.groupId}:${selectedPerson.personId}`;
-                 const heading = `${group.name}${isCurrent ? ' (Mis fotos)' : ''}`;
-                 return `<h3 class="gallery-section-heading">${escapeHtml(heading)}</h3>${cards}`;
-             }).join('');
+                           grid.innerHTML = displayGroups.map(group => {
+                  const cards = renderCards(group.photos || []);
+                  if (group.sectionOnly) return `<h3 class="gallery-section-heading">${escapeHtml(group.name)}</h3>`;
+                                     if (!group.showHeading) return cards;
+                   const headingClass = group.startsOtherAuthors ? 'gallery-section-heading other-authors-start' : 'gallery-section-heading';
+                   return `<h3 class="${headingClass}">${escapeHtml(group.name)}</h3>${cards}`;
+              }).join('');
              updateGalleryPhotoboothSelectionUI();
                                                        grid.querySelectorAll('img.polaroid-image').forEach(image => {
                    const complete = () => { image.classList.add('is-loaded'); image.previousElementSibling.hidden = true; };
@@ -2278,6 +2343,77 @@
              const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif', 'image/bmp': 'bmp', 'image/heic': 'heic', 'image/heif': 'heif' };
              return extensions[mimeType] || 'jpg';
          }
+         async function createZipBlob(files) {
+             const encoder = new TextEncoder();
+             const localParts = [];
+             const centralParts = [];
+             let localOffset = 0;
+             const dosDateTime = date => {
+                 const year = Math.max(1980, date.getFullYear());
+                 return {
+                     time: (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2),
+                     date: ((year - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate()
+                 };
+             };
+             const crc32 = bytes => {
+                 let crc = 0xffffffff;
+                 for (let i = 0; i < bytes.length; i++) {
+                     crc ^= bytes[i];
+                     for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+                 }
+                 return (crc ^ 0xffffffff) >>> 0;
+             };
+             if (files.length > 65535) throw new Error('Hay demasiadas fotos para crear un único archivo ZIP.');
+             for (const file of files) {
+                 const name = encoder.encode(file.name);
+                 const bytes = new Uint8Array(await file.blob.arrayBuffer());
+                 if (bytes.length > 0xffffffff || localOffset > 0xffffffff) throw new Error('El archivo es demasiado grande para incluirlo en un ZIP.');
+                 const checksum = crc32(bytes);
+                 const { time, date } = dosDateTime(new Date());
+                 const localHeader = new Uint8Array(30 + name.length);
+                 const localView = new DataView(localHeader.buffer);
+                 localView.setUint32(0, 0x04034b50, true);
+                 localView.setUint16(4, 20, true);
+                 localView.setUint16(6, 0x0800, true);
+                 localView.setUint16(8, 0, true);
+                 localView.setUint16(10, time, true);
+                 localView.setUint16(12, date, true);
+                 localView.setUint32(14, checksum, true);
+                 localView.setUint32(18, bytes.length, true);
+                 localView.setUint32(22, bytes.length, true);
+                 localView.setUint16(26, name.length, true);
+                 localHeader.set(name, 30);
+                 localParts.push(localHeader, bytes);
+
+                 const centralHeader = new Uint8Array(46 + name.length);
+                 const centralView = new DataView(centralHeader.buffer);
+                 centralView.setUint32(0, 0x02014b50, true);
+                 centralView.setUint16(4, 20, true);
+                 centralView.setUint16(6, 20, true);
+                 centralView.setUint16(8, 0x0800, true);
+                 centralView.setUint16(10, 0, true);
+                 centralView.setUint16(12, time, true);
+                 centralView.setUint16(14, date, true);
+                 centralView.setUint32(16, checksum, true);
+                 centralView.setUint32(20, bytes.length, true);
+                 centralView.setUint32(24, bytes.length, true);
+                 centralView.setUint16(28, name.length, true);
+                 centralHeader.set(name, 46);
+                 centralView.setUint32(42, localOffset, true);
+                 centralParts.push(centralHeader);
+                 localOffset += localHeader.length + bytes.length;
+             }
+             const centralSize = centralParts.reduce((total, part) => total + part.length, 0);
+             if (localOffset > 0xffffffff || centralSize > 0xffffffff) throw new Error('El archivo ZIP supera el tamaño permitido.');
+             const end = new Uint8Array(22);
+             const endView = new DataView(end.buffer);
+             endView.setUint32(0, 0x06054b50, true);
+             endView.setUint16(8, files.length, true);
+             endView.setUint16(10, files.length, true);
+             endView.setUint32(12, centralSize, true);
+             endView.setUint32(16, localOffset, true);
+             return new Blob([...localParts, ...centralParts, end], { type: 'application/zip' });
+         }
          async function downloadSelectedGalleryPhotos() {
              if (galleryDownloadsInProgress || !galleryPhotoboothSelectedIds.length) return;
              const photos = galleryPhotoboothSelectedIds
@@ -2286,23 +2422,27 @@
              if (!photos.length) return;
              galleryDownloadsInProgress = true;
              updateGalleryPhotoboothSelectionUI();
-             let downloaded = 0;
-             let failed = 0;
-             try {
-                 for (let index = 0; index < photos.length; index++) {
-                     const photo = photos[index];
-                     galleryPhotoboothMessage.textContent = `Preparando descarga ${index + 1} de ${photos.length}…`;
-                     try {
-                         const blob = await getLightboxPhotoBlob(photo);
-                         downloadBlob(blob, exportFilename(photo, 'original', originalImageExtension(photo, blob)));
-                         downloaded++;
-                     } catch (_) { failed++; }
-                     if (index < photos.length - 1) await delay(400);
-                 }
+                           try {
+                  galleryPhotoboothMessage.textContent = `Preparando ${photos.length} ${photos.length === 1 ? 'foto' : 'fotos'}…`;
+                  const results = await Promise.allSettled(photos.map(async photo => {
+                      const blob = await getLightboxPhotoBlob(photo);
+                      return { blob, name: exportFilename(photo, 'original', originalImageExtension(photo, blob)) };
+                  }));
+                  const files = results.filter(result => result.status === 'fulfilled').map(result => result.value);
+                  const failed = results.length - files.length;
+                  if (!files.length) throw new Error('No se pudo descargar ninguna de las fotos seleccionadas.');
+                  galleryPhotoboothMessage.textContent = `Creando una descarga ZIP con ${files.length} ${files.length === 1 ? 'foto' : 'fotos'}…`;
+                                     const zip = await createZipBlob(files);
+                   const downloadedAt = new Date();
+                   const pad = value => String(value).padStart(2, '0');
+                   const stamp = `${downloadedAt.getFullYear()}${pad(downloadedAt.getMonth() + 1)}${pad(downloadedAt.getDate())}_${pad(downloadedAt.getHours())}${pad(downloadedAt.getMinutes())}${pad(downloadedAt.getSeconds())}_${String(downloadedAt.getMilliseconds()).padStart(3, '0')}`;
+                   downloadBlob(zip, `fotos_I&N_${stamp}.zip`);
+                  galleryPhotoboothMessage.textContent = `${files.length} ${files.length === 1 ? 'foto incluida' : 'fotos incluidas'} en el único archivo ZIP.${failed ? ` ${failed} no se ${failed === 1 ? 'pudo' : 'pudieron'} incluir.` : ''}`;
+             } catch (error) {
+                 galleryPhotoboothMessage.textContent = error.message || 'No se pudo preparar el archivo ZIP.';
              } finally {
                  galleryDownloadsInProgress = false;
                  updateGalleryPhotoboothSelectionUI();
-                 galleryPhotoboothMessage.textContent = `${downloaded} de ${photos.length} ${photos.length === 1 ? 'imagen descargada' : 'imágenes descargadas'}.${failed ? ` ${failed} no se ${failed === 1 ? 'pudo' : 'pudieron'} descargar.` : ''}`;
              }
          }
          galleryDownloadAllButton.addEventListener('click', downloadSelectedGalleryPhotos);
@@ -2402,23 +2542,18 @@
                 const authors = new Map();
                 photos.forEach(photo => {
                     const identity = galleryPhotoIdentity(photo);
-                    if (!authors.has(identity)) authors.set(identity, { identity, name: String(photo.guestName || photo.name || 'Invitado'), photos: [], totalLikes: 0 });
+                                         if (!authors.has(identity)) authors.set(identity, { identity, name: String(photo.guestName || photo.name || 'Invitado'), groupId: photo.groupId ? String(photo.groupId) : '', photos: [], totalLikes: 0 });
                     const author = authors.get(identity);
                     author.photos.push(photo);
                     author.totalLikes += Math.max(0, Number(photo.likes) || 0);
                 });
-                const currentIdentity = selectedPerson ? `${selectedPerson.groupId}:${selectedPerson.personId}` : '';
-                const direction = gallerySortDirection === 'asc' ? 1 : -1;
-                return Array.from(authors.values()).sort((a, b) => {
-                    const aCurrent = Boolean(currentIdentity && a.identity === currentIdentity);
-                    const bCurrent = Boolean(currentIdentity && b.identity === currentIdentity);
-                    if (aCurrent !== bCurrent) return aCurrent ? -1 : 1;
-                    return direction * (b.totalLikes - a.totalLikes) || a.name.localeCompare(b.name, 'es');
-                }).flatMap(author => author.photos.sort((a, b) => direction * (new Date(a.sortTimestamp || 0) - new Date(b.sortTimestamp || 0))));
+                                                   const direction = gallerySortDirection === 'asc' ? 1 : -1;
+                  const orderedGroups = orderGalleryAuthors(Array.from(authors.values()), direction);
+                  return orderedGroups.flatMap(group => group.photos.sort((a, b) => direction * (getGalleryPhotoTime(a) - getGalleryPhotoTime(b))));
             }
                          const direction = gallerySortDirection === 'asc' ? 1 : -1;
-             const sorted = photos.sort((a, b) => {
-                 const dateOrder = new Date(a.sortTimestamp || 0) - new Date(b.sortTimestamp || 0);
+                           const sorted = photos.sort((a, b) => {
+                 const dateOrder = getGalleryPhotoTime(a) - getGalleryPhotoTime(b);
                  if (gallerySort === 'likes') return direction * ((Number(a.likes) || 0) - (Number(b.likes) || 0)) || direction * dateOrder;
                  return direction * dateOrder;
              });
