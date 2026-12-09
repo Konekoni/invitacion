@@ -271,8 +271,9 @@
         .gallery-photobooth-actions button:disabled { cursor: wait; opacity: .55; }
         .gallery-card.photobooth-selected .polaroid { outline: 3px solid #547455; outline-offset: 2px; }
         .gallery-card.photobooth-selected .polaroid::after { position: absolute; z-index: 8; top: 7px; right: 7px; display: grid; width: 28px; height: 28px; place-items: center; border: 2px solid #fff; border-radius: 50%; color: #fff; background: #547455; content: '✓'; font: 700 16px 'Montserrat',sans-serif; box-shadow: 0 1px 6px rgba(0,0,0,.35); pointer-events: none; }
-        .gallery-page.photobooth-selecting .gallery-card-button { touch-action: pan-y; }
-        .lightbox-rail-item:disabled { cursor: not-allowed; opacity: .7; }
+                 .gallery-page.photobooth-selecting .gallery-card-button { touch-action: pan-y; }
+         .gallery-page.photobooth-selecting .gallery-card.is-webm .polaroid { filter: brightness(.72); }
+         .lightbox-rail-item:disabled { cursor: not-allowed; opacity: .7; }
         .lightbox-rail-item .webm-badge { top: 3px; right: 3px; padding: 3px 5px; font-size: 7px; } 
         .lightbox-export-grid[hidden] { display: none !important; }
         .lightbox-export-grid { display: grid; flex: 0 0 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; width: min(100%, 460px); }
@@ -514,6 +515,7 @@
         const API_URL = 'https://script.google.com/macros/s/AKfycbxmHgjzRVIZpZwV6BhO6Qeo4ohQAZIra61EgdiCz9vvEMlhzGixNyZRX2k-UzSKzRAopA/exec';
         const TOTAL_SHOTS = 10;
         const PERSON_KEY = 'ireneNachoRetrocarretePerson';
+        const LAST_SELECTED_GUEST_KEY = 'ireneNachoLastSelectedGuest';
         const THEME_KEY = 'ireneNachoRetrocarreteNight';
         const introModal = document.getElementById('intro-modal');
         const introClose = document.getElementById('intro-close');
@@ -779,7 +781,13 @@
         }
         function selectPerson(person) {
             selectedPerson = person;
-            try { localStorage.setItem(PERSON_KEY, JSON.stringify(person)); } catch (_) {}
+            try {
+                localStorage.setItem(PERSON_KEY, JSON.stringify(person));
+                localStorage.setItem(LAST_SELECTED_GUEST_KEY, JSON.stringify({
+                    groupId: String(person.groupId), personId: String(person.personId),
+                    kind: person.kind || 'member', name: person.name
+                }));
+            } catch (_) {}
             showCameraStep(person);
         }
         document.getElementById('change-person').addEventListener('click', showSearchStep);
@@ -1978,7 +1986,7 @@
                            ? `<canvas class="polaroid-image" data-webm-index="${photoIndex}" aria-label="Animación GIF de ${escapeHtml(name)}" hidden></canvas><span class="webm-badge" aria-label="Animación tipo GIF">GIF</span>`
                            : `<img class="polaroid-image" src="${webmPoster || driveThumbnailUrl(photo.fileId)}" alt="Primer fotograma del GIF de ${escapeHtml(name)}" loading="lazy" decoding="async"><span class="webm-badge" aria-label="Animación tipo GIF">GIF</span>`
                        : `<img class="polaroid-image" src="${driveThumbnailUrl(photo.fileId)}" alt="Foto de ${escapeHtml(name)}" loading="lazy" decoding="async">`;
-                   return `<article class="gallery-card" data-gallery-card="${photoIndex}"><div class="polaroid">
+                                       return `<article class="gallery-card${isWebm ? ' is-webm' : ''}" data-gallery-card="${photoIndex}"><div class="polaroid">
                        <button class="gallery-card-button" type="button" data-photo-index="${photoIndex}" aria-label="Ver foto de ${escapeHtml(name)}" ${isRevealed ? '' : 'disabled'}>
                            <div class="polaroid-frame"><span class="polaroid-loading">Cargando imagen…</span>${media}</div>
                       </button>
@@ -3107,9 +3115,19 @@
                     .map(person => ({ name: String(person.name), groupId: String(person.groupId), personId: String(person.personId), kind: person.kind }));
                 searchMessage.textContent = 'Escribe al menos dos letras para encontrar tu nombre o grupo.';
                 let remembered = null;
-                try { remembered = JSON.parse(localStorage.getItem(PERSON_KEY) || 'null'); } catch (_) {}
-                const match = remembered && participants.find(person => person.groupId === String(remembered.groupId) && person.personId === String(remembered.personId) && person.kind === remembered.kind);
-                if (match) showCameraStep(match);
+                try {
+                    remembered = JSON.parse(localStorage.getItem(LAST_SELECTED_GUEST_KEY) || 'null');
+                    if (!remembered) remembered = JSON.parse(localStorage.getItem(PERSON_KEY) || 'null');
+                } catch (_) {}
+                const match = remembered && participants.find(person =>
+                    person.groupId === String(remembered.groupId) &&
+                    person.personId === String(remembered.personId) &&
+                    person.kind === remembered.kind
+                );
+                if (match) {
+                    try { localStorage.setItem(PERSON_KEY, JSON.stringify(match)); } catch (_) {}
+                    showCameraStep(match);
+                }
             } catch (error) {
                 searchMessage.textContent = `${error.message || 'No se pudo cargar la lista.'} Recarga la página para intentarlo de nuevo.`;
                 searchMessage.classList.add('error');
