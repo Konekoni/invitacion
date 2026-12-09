@@ -286,6 +286,7 @@
         });
 
         const API_URL = 'https://script.google.com/macros/s/AKfycbxmHgjzRVIZpZwV6BhO6Qeo4ohQAZIra61EgdiCz9vvEMlhzGixNyZRX2k-UzSKzRAopA/exec';
+        const LAST_SELECTED_GUEST_KEY = 'ireneNachoLastSelectedGuest';
 
         const missionLink = window.location.href;
         const whatsappMessage = `Hola Irene, te mando mi receta para la misión secreta: ${missionLink}`;
@@ -581,6 +582,16 @@
             return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
         }
 
+        function rememberSelectedGuest(participant) {
+            if (!participant || !participant.groupId || !participant.personId) return;
+            try {
+                localStorage.setItem(LAST_SELECTED_GUEST_KEY, JSON.stringify({
+                    groupId: String(participant.groupId), personId: String(participant.personId),
+                    kind: participant.kind || 'member', name: participant.name
+                }));
+            } catch (_) {}
+        }
+
         function loadParticipants() {
             try {
                 const groups = JSON.parse(sessionStorage.getItem('ireneNachoGuestGroups') || '[]');
@@ -597,6 +608,14 @@
             } catch (_) {
                 participants = [];
             }
+            try {
+                const saved = JSON.parse(localStorage.getItem(LAST_SELECTED_GUEST_KEY) || 'null');
+                const match = saved && participants.find(person =>
+                    String(person.groupId) === String(saved.groupId) &&
+                    String(person.personId) === String(saved.personId) && person.kind === saved.kind
+                );
+                if (match) selectParticipant(match, false);
+            } catch (_) {}
         }
 
         function escapeHtml(value) {
@@ -605,8 +624,9 @@
             return element.innerHTML;
         }
 
-        function selectParticipant(participant) {
+        function selectParticipant(participant, savePreference = true) {
             selectedParticipant = participant;
+            if (savePreference) rememberSelectedGuest(participant);
             searchInput.value = participant.name;
             resultsEl.innerHTML = '';
             selectedPersonEl.textContent = `Participante seleccionado: ${participant.name}${participant.kind === 'plus-one' ? ' (acompañante)' : ''}`;
