@@ -610,6 +610,9 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
             </button>
+            <button id="change-password-btn" type="button" onclick="openPasswordModal(true)" class="hidden text-[10px] font-sans text-slate-500 underline underline-offset-2 hover:text-[#288eb0] transition-colors">
+                Volver a introducir contraseña
+            </button>
 
             <p id="wheel-hint" class="hidden opacity-0 text-[11px] font-sans text-slate-400 mt-1.5 transition-opacity duration-700">
                 Usa la rueda del ratón o el deslizador derecho para abrir o cerrar
@@ -620,7 +623,7 @@
 
     <!-- MODAL DE CONTRASEÑA DEL EVENTO -->
     <div id="password-modal" class="hidden fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl paper-shadow border border-slate-200 max-w-md w-full p-6 sm:p-8 text-center transform transition-all">
+        <div id="password-modal-content" class="bg-white rounded-2xl paper-shadow border border-slate-200 max-w-md w-full p-6 sm:p-8 text-center transform transition-all">
             <div class="w-12 h-12 rounded-full bg-[#35a7cc]/15 text-[#38b0cfff] flex items-center justify-center mx-auto mb-4">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
@@ -1157,6 +1160,16 @@
                 <div class="text-center mb-8">
                     <h3 class="font-cinzel text-2xl sm:text-3xl font-bold text-slate-900">Confirmación de Asistencia</h3>
                     <p class="text-sm text-slate-600 mt-2">Busca tu nombre o apellido para gestionar tu confirmación y la de tus acompañantes.</p>
+                </div>
+
+                <!-- Acceso rápido al último invitado que editó un RSVP en este dispositivo -->
+                <div id="remembered-guest-prompt" class="hidden mb-6 rounded-2xl border border-[#35a7cc]/40 bg-[#fcfbf9] p-5 text-center shadow-sm">
+                    <p class="font-cinzel text-xs uppercase tracking-wider text-slate-500">Última invitación editada en este dispositivo</p>
+                    <p id="remembered-guest-name" class="mt-2 font-cinzel text-base font-bold text-slate-900"></p>
+                    <div class="mt-4 flex flex-col-reverse justify-center gap-2 sm:flex-row">
+                        <button type="button" onclick="chooseAnotherGuest()" class="rounded-xl border border-slate-300 bg-white px-5 py-3 font-cinzel text-xs tracking-wider text-slate-600 transition-colors hover:bg-slate-50">Elegir otro invitado</button>
+                        <button type="button" onclick="editRememberedGuest()" class="rounded-xl bg-[#35a7cc] px-5 py-3 font-cinzel text-xs tracking-wider text-white shadow-md transition-colors hover:bg-[#288eb0]">Modificar RSVP</button>
+                    </div>
                 </div>
 
                 <!-- Buscador de invitado -->
@@ -2126,6 +2139,7 @@
             const topPrompt = document.getElementById('top-prompt');
             const instructionText = document.getElementById('instruction-text');
             const wheelHint = document.getElementById('wheel-hint');
+            const changePasswordBtn = document.getElementById('change-password-btn');
 
             syncVerticalSliderUI(p);
 
@@ -2174,10 +2188,12 @@
             const p5Global = Math.max(0, (p - 0.72) / 0.28);
             if (p5Global > 0.7) {
                 detailsBtn.classList.remove('hidden', 'opacity-0', 'translate-y-2');
+                changePasswordBtn.classList.remove('hidden');
                 wheelHint.classList.remove('hidden', 'opacity-0');
                 instructionText.classList.add('hidden');
             } else {
                 detailsBtn.classList.add('opacity-0', 'translate-y-2', 'hidden');
+                changePasswordBtn.classList.add('hidden');
             }
 
             if (p <= 0.01) {
@@ -2197,18 +2213,61 @@
             }
         }
 
-        function openPasswordModal() {
+        const SAVED_GUEST_PASSWORD_KEY = 'ireneNachoGuestAccessPassword';
+
+        async function openPasswordModal(forcePasswordEntry = false) {
             if (!musicStartedOnce) initAndPlayShireMusicOnce();
-            if (guestAccessPassword) {
+            if (guestAccessPassword && !forcePasswordEntry) {
                 showFullWebsite();
                 return;
             }
+
             const modal = document.getElementById('password-modal');
+            const modalContent = document.getElementById('password-modal-content');
+            const loadingOverlay = document.getElementById('password-loading-overlay');
             const input = document.getElementById('event-password-input');
             const error = document.getElementById('password-error');
             error.classList.add('hidden');
-            input.value = '';
+
+            if (!forcePasswordEntry) {
+                let savedPassword = '';
+                try { savedPassword = localStorage.getItem(SAVED_GUEST_PASSWORD_KEY) || ''; } catch (_) {}
+                if (savedPassword) {
+                    modal.classList.remove('hidden');
+                    modalContent.classList.add('hidden');
+                    loadingOverlay.classList.remove('hidden');
+                    try {
+                        const hasMatchingGuests = await loadGuestsFromSheet(savedPassword);
+                        if (hasMatchingGuests) {
+                            guestAccessPassword = savedPassword;
+                            try {
+                                sessionStorage.setItem('ireneNachoGuestGroups', JSON.stringify(guestGroups));
+                                sessionStorage.setItem('ireneNachoGuestAccessPassword', savedPassword);
+                            } catch (_) {}
+                            syncSecretMissionEntry();
+                            closePasswordModal();
+                            showFullWebsite();
+                            return;
+                        }
+                        try { localStorage.removeItem(SAVED_GUEST_PASSWORD_KEY); } catch (_) {}
+                        error.textContent = 'La contraseña guardada ya no es válida. Introduce la contraseña actual del evento.';
+                    } catch (_) {
+                        error.textContent = 'No se pudo conectar con la lista de invitados. Comprueba tu conexión e inténtalo de nuevo.';
+                    } finally {
+                        loadingOverlay.classList.add('hidden');
+                        modalContent.classList.remove('hidden');
+                    }
+                    error.classList.remove('hidden');
+                    input.value = '';
+                    setTimeout(() => input.focus(), 50);
+                    return;
+                }
+            }
+
             modal.classList.remove('hidden');
+            modalContent.classList.remove('hidden');
+            loadingOverlay.classList.add('hidden');
+            input.value = '';
             setTimeout(() => input.focus(), 50);
         }
 
@@ -2230,11 +2289,13 @@
             try {
                 const hasMatchingGuests = await loadGuestsFromSheet(inputVal);
                 if (!hasMatchingGuests) {
+                    try { localStorage.removeItem(SAVED_GUEST_PASSWORD_KEY); } catch (_) {}
                     error.classList.remove('hidden');
                     return;
                 }
                 guestAccessPassword = inputVal;
                 try {
+                    localStorage.setItem(SAVED_GUEST_PASSWORD_KEY, inputVal);
                     sessionStorage.setItem('ireneNachoGuestGroups', JSON.stringify(guestGroups));
                     sessionStorage.setItem('ireneNachoGuestAccessPassword', inputVal);
                 } catch (_) {}
@@ -2618,9 +2679,78 @@
         const API_URL = "https://script.google.com/macros/s/AKfycbxmHgjzRVIZpZwV6BhO6Qeo4ohQAZIra61EgdiCz9vvEMlhzGixNyZRX2k-UzSKzRAopA/exec";
         let guestGroups = [];
         let selectedGroupId = null;
+        let selectedGuestPersonId = '';
         let hasExtraPlusOneOpen = false;
         let isLoadingGuests = false;
         let guestAccessPassword = '';
+        const LAST_RSVP_GUEST_KEY = 'ireneNachoLastRsvpGuest';
+        const LAST_SELECTED_GUEST_KEY = 'ireneNachoLastSelectedGuest';
+
+        function rememberSelectedGuest(person) {
+            if (!person || !person.groupId || !person.personId) return;
+            try {
+                localStorage.setItem(LAST_SELECTED_GUEST_KEY, JSON.stringify({
+                    groupId: String(person.groupId),
+                    personId: String(person.personId),
+                    kind: person.kind || 'member',
+                    name: String(person.name || '')
+                }));
+            } catch (_) {}
+        }
+
+        function getRememberedGuest() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(LAST_RSVP_GUEST_KEY) || 'null');
+                return saved && typeof saved.groupId === 'string' ? saved : null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function rememberRsvpGuest(group) {
+            if (!group) return;
+            const name = group.members.map(member => `${member.firstName} ${member.lastName}`.trim()).join(' & ');
+            try {
+                localStorage.setItem(LAST_RSVP_GUEST_KEY, JSON.stringify({
+                    groupId: String(group.groupId), name, personId: selectedGuestPersonId
+                }));
+            } catch (_) {}
+            const person = group.members.find(member => String(member.id) === String(selectedGuestPersonId)) || group.members[0];
+            if (person) rememberSelectedGuest({
+                groupId: group.groupId, personId: person.id, kind: 'member',
+                name: `${person.firstName || ''} ${person.lastName || ''}`.trim()
+            });
+        }
+
+        function syncRememberedGuestPrompt() {
+            const prompt = document.getElementById('remembered-guest-prompt');
+            const nameEl = document.getElementById('remembered-guest-name');
+            const searchWrapper = document.getElementById('guest-search-wrapper');
+            const remembered = getRememberedGuest();
+            const group = remembered && guestGroups.find(item => String(item.groupId) === remembered.groupId);
+
+            if (!prompt || !searchWrapper) return;
+            prompt.classList.toggle('hidden', !group);
+            if (group) {
+                if (nameEl) nameEl.textContent = group.members.map(member => `${member.firstName} ${member.lastName}`.trim()).join(' & ');
+                searchWrapper.classList.add('hidden');
+            } else {
+                searchWrapper.classList.remove('hidden');
+            }
+        }
+
+        function editRememberedGuest() {
+            const remembered = getRememberedGuest();
+            if (!remembered) return;
+            selectGroup(remembered.groupId, remembered.personId || '');
+        }
+
+        function chooseAnotherGuest() {
+            document.getElementById('remembered-guest-prompt')?.classList.add('hidden');
+            document.getElementById('guest-search-wrapper')?.classList.remove('hidden');
+            const input = document.getElementById('guest-search-input');
+            if (input) input.focus();
+        }
 
         async function loadGuestsFromSheet(password) {
             isLoadingGuests = true;
@@ -2639,6 +2769,7 @@
                     throw new Error(data.error || 'La respuesta del servidor no es válida.');
                 }
                 guestGroups = data.groups;
+                syncRememberedGuestPrompt();
                 const ibanEl = document.getElementById('iban-text');
                 if (ibanEl) ibanEl.textContent = data.iban || 'No disponible';
                 try {
@@ -2711,18 +2842,11 @@
             resultsBox.innerHTML = matches.map(({ group, matchedMember }) => {
                 const allNames = group.members.map(m => `${m.firstName} ${m.lastName}`.trim()).join(' · ');
                 const extraLabel = group.extraPlusOne && group.extraPlusOne.name ? ` · +1: ${group.extraPlusOne.name}` : '';
-                const hasConfirmedAny = group.members.some(m => m.status !== 'pending');
-                const badge = hasConfirmedAny
-                    ? `<span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-semibold">Guardado</span>`
-                    : `<span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">Pendiente</span>`;
 
                 return `
-                    <button type="button" onclick="selectGroup('${group.groupId}')" class="w-full text-left p-3.5 hover:bg-[#fcfbf9] transition-colors flex items-center justify-between gap-3">
-                        <div>
-                            <p class="font-cinzel text-sm font-bold text-slate-800">${escapeHtml(matchedMember.firstName)} ${escapeHtml(matchedMember.lastName)}</p>
-                            <p class="text-xs text-slate-500 mt-0.5">Invitación completa: ${escapeHtml(allNames)}${escapeHtml(extraLabel)}</p>
-                        </div>
-                        ${badge}
+                    <button type="button" onclick="selectGroup('${group.groupId}', '${matchedMember.id}')" class="w-full text-left p-3.5 hover:bg-[#fcfbf9] transition-colors">
+                        <p class="font-cinzel text-sm font-bold text-slate-800">${escapeHtml(matchedMember.firstName)} ${escapeHtml(matchedMember.lastName)}</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Invitación completa: ${escapeHtml(allNames)}${escapeHtml(extraLabel)}</p>
                     </button>
                 `;
             }).join('');
@@ -2730,13 +2854,22 @@
             resultsBox.classList.remove('hidden');
         }
 
-        function selectGroup(groupId) {
+        function selectGroup(groupId, personId = '') {
             selectedGroupId = groupId;
-            const group = guestGroups.find(g => g.groupId === groupId);
+            const group = guestGroups.find(g => String(g.groupId) === String(groupId));
             if (!group) return;
+            const selectedMember = group.members.find(member => String(member.id) === String(personId)) || group.members[0];
+            selectedGuestPersonId = selectedMember ? String(selectedMember.id) : '';
+            if (selectedMember) {
+                rememberSelectedGuest({
+                    groupId: group.groupId, personId: selectedMember.id, kind: 'member',
+                    name: `${selectedMember.firstName || ''} ${selectedMember.lastName || ''}`.trim()
+                });
+            }
 
             document.getElementById('guest-search-results').classList.add('hidden');
             document.getElementById('guest-search-wrapper').classList.add('hidden');
+            document.getElementById('remembered-guest-prompt')?.classList.add('hidden');
 
             const groupTitle = group.members.map(m => `${m.firstName} ${m.lastName}`.trim()).join(' & ');
             document.getElementById('rsvp-group-title').textContent = groupTitle;
@@ -2873,9 +3006,11 @@
         function resetGuestSelection() {
             selectedGroupId = null;
             document.getElementById('rsvp-group-container').classList.add('hidden');
-            document.getElementById('guest-search-wrapper').classList.remove('hidden');
             document.getElementById('guest-search-input').value = '';
-            document.getElementById('guest-search-input').focus();
+            syncRememberedGuestPrompt();
+            if (document.getElementById('remembered-guest-prompt')?.classList.contains('hidden')) {
+                document.getElementById('guest-search-input').focus();
+            }
         }
 
         function escapeHtml(text) {
@@ -3064,6 +3199,7 @@
                 }
 
                 markRsvpConfirmed();
+                rememberRsvpGuest(group);
                 const allStatuses = group.members.map(m => m.status);
                 if (group.extraPlusOne && group.extraPlusOne.name) {
                     allStatuses.push(group.extraPlusOne.status);
