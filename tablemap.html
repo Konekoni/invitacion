@@ -7,7 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Dancing+Script:wght@500;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Dancing+Script:wght@500;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=IM+Fell+English+SC&family=Cormorant+Garamond:wght@600;700&family=Pinyon+Script&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
     
     <style>
         body {
@@ -252,6 +252,7 @@
         mapImg.src = "https://uploads.onecompiler.io/44nfcewhu/44puekwf5/1503df8f1b55707033deb457b386e700.jpg";
 
         let selectedPerson = null;
+        let selectedParchmentTemplate = null;
         let pathPoints = [];
         let animatedFootsteps = [];
         let ambientWalkers = [];
@@ -442,37 +443,139 @@
             context.restore();
         }
 
+        const parchmentLabels = new Map();
+        const parchmentSvgImages = new Map();
+
+        function analyzeParchmentName(name) {
+            const clean = String(name || '').trim().replace(/\\s+/g, ' ');
+            const words = clean ? clean.split(' ') : ['Invitado'];
+            return { clean, words, wordCount: words.length, spaces: Math.max(0, words.length - 1), totalLen: clean.length, isVeryLong: clean.length > 22 };
+        }
+
+        function splitParchmentName(info, tiers) {
+            const { words, wordCount } = info;
+            if (tiers <= 1 || wordCount === 1) return [words.join(' ')];
+            if (tiers === 2 || wordCount === 2) {
+                if (wordCount === 2) return words;
+                if (wordCount === 3) return words[1].length <= 4 ? [`${words[0]} ${words[1]}`, words[2]] : [words[0], `${words[1]} ${words[2]}`];
+                const split = Math.ceil(wordCount / 2);
+                return [words.slice(0, split).join(' '), words.slice(split).join(' ')];
+            }
+            if (wordCount === 3) return words;
+            const first = Math.ceil(wordCount / 3), second = Math.ceil(wordCount * 2 / 3);
+            return [words.slice(0, first).join(' '), words.slice(first, second).join(' '), words.slice(second).join(' ')];
+        }
+
+        function parchmentFontSize(text, base, maxChars) {
+            const length = Math.max(1, text.length);
+            return Math.round(base * (length > maxChars ? Math.max(0.56, maxChars / length) : 1));
+        }
+
+        function getParchmentLabel(name) {
+            if (parchmentLabels.has(name)) return parchmentLabels.get(name);
+            const info = analyzeParchmentName(name);
+            const candidates = [
+                { code: 'T01', weight: info.totalLen <= 24 && !(info.wordCount >= 3 && info.totalLen > 19) ? (info.totalLen <= 16 ? 12 : 6) : 0 },
+                { code: 'T02', weight: info.totalLen <= 24 && !(info.wordCount >= 3 && info.totalLen > 20) ? (info.totalLen <= 18 ? 13 : 6) : 0 },
+                { code: 'T03', weight: info.totalLen <= 25 && !(info.wordCount >= 3 && info.totalLen > 21) ? (info.totalLen <= 20 ? 11 : 5) : 0 },
+                { code: 'T04', weight: info.totalLen <= 23 && !(info.wordCount >= 3 && info.totalLen > 19) ? (info.totalLen <= 18 ? 11 : 5) : 0 },
+                { code: 'T05', weight: info.spaces ? (info.totalLen > 18 ? 16 : 11) : 0 },
+                { code: 'T06', weight: info.totalLen <= 21 && !(info.wordCount >= 3 && info.totalLen > 18) ? (info.totalLen <= 16 ? 11 : 5) : 0 },
+                { code: 'T07', weight: info.totalLen <= 21 && !(info.wordCount >= 3 && info.totalLen > 18) ? (info.totalLen <= 16 ? 11 : 5) : 0 },
+                { code: 'T08_3', weight: info.wordCount >= 3 && splitParchmentName(info, 3)[1].length >= 6 && splitParchmentName(info, 3)[1].length >= Math.min(splitParchmentName(info, 3)[0].length, splitParchmentName(info, 3)[2].length) ? 28 : 0 },
+                { code: 'T08_2', weight: info.wordCount === 2 && info.totalLen <= 16 ? 18 : 0 },
+                { code: 'T09', weight: info.isVeryLong ? 22 : (info.wordCount >= 3 ? 16 : 12) },
+                { code: 'T10', weight: info.spaces >= 2 ? (info.isVeryLong ? 25 : 18) : 0 },
+                { code: 'T11', weight: info.wordCount === 2 ? 16 : 0 },
+                { code: 'T12', weight: info.spaces ? (info.totalLen > 17 ? 18 : 13) : 0 }
+            ].filter(item => item.weight > 0);
+            const total = candidates.reduce((sum, item) => sum + item.weight, 0);
+            let ticket = Math.random() * total;
+            let chosen = candidates[0];
+            for (const item of candidates) { ticket -= item.weight; if (ticket <= 0) { chosen = item; break; } }
+            const tiers = chosen.code === 'T08_3' || chosen.code === 'T10' ? 3 :
+                (['T05', 'T08_2', 'T11', 'T12'].includes(chosen.code) ? 2 :
+                (chosen.code === 'T09' ? (info.wordCount === 1 ? 1 : info.wordCount === 2 ? 2 : 3) : 1));
+            const label = { code: chosen.code, info, lines: splitParchmentName(info, tiers) };
+            parchmentLabels.set(name, label);
+            return label;
+        }
+
+        function createParchmentSvg(label) {
+            const { code, info, lines } = label;
+            const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');
+            const [a, b, c] = lines.map(esc);
+            const font = "'IM Fell English SC', Georgia, serif";
+            const text = (x, y, value, size, fill = '#26160a', extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" fill="${fill}" font-family="${font}" font-size="${size}" font-weight="700" ${extra}>${value}</text>`;
+            let view = '0 0 400 145', art = '';
+
+            if (code === 'T01') {
+                view = '0 0 400 135';
+                art = `<defs><path id="labelPath" d="M78,66 Q200,104 322,66"/></defs><g filter="url(#ribbonShadow)"><path d="M74,34L22,20L42,44L20,60L78,66Z M326,34L378,20L358,44L380,60L322,66Z" fill="url(#ribbonBackGrad)" stroke="#26160a" stroke-width="1.6"/><path d="M68,36Q200,82 332,36L322,78Q200,124 78,78Z" fill="url(#ribbonFaceGrad)" stroke="#26160a" stroke-width="1.9"/></g><text fill="#26160a" font-family="${font}" font-size="${parchmentFontSize(info.clean, 21, 17)}" font-weight="700"><textPath href="#labelPath" startOffset="50%" text-anchor="middle">${esc(info.clean)}</textPath></text>`;
+            } else if (code === 'T02') {
+                view = '0 0 400 135';
+                art = `<defs><path id="labelPath" d="M86,68 Q200,44 314,68"/></defs><g filter="url(#ribbonShadow)"><path d="M92,48L20,58L42,74L16,92L95,86Z M308,48L380,58L358,74L384,92L305,86Z" fill="url(#ribbonBackGrad)" stroke="#26160a" stroke-width="1.7"/><polygon points="82,42 95,86 78,78" fill="#4e321a"/><polygon points="318,42 305,86 322,78" fill="#4e321a"/><path d="M82,42Q200,18 318,42L318,84Q200,60 82,84Z" fill="url(#ribbonFaceGrad)" stroke="#26160a" stroke-width="1.9"/></g><text fill="#26160a" font-family="${font}" font-size="${parchmentFontSize(info.clean, 21, 18)}" font-weight="700"><textPath href="#labelPath" startOffset="50%" text-anchor="middle">${esc(info.clean)}</textPath></text>`;
+            } else if (code === 'T03' || code === 'T04') {
+                view = '0 0 400 135';
+                const d = code === 'T03' ? 'M82,66 Q140,56 200,66 Q260,76 318,66' : 'M94,64 C155,46 245,84 306,66';
+                const shape = code === 'T03'
+                    ? `<path d="M86,44L18,52L38,68L16,86L88,82Z M314,44L382,52L362,68L384,86L312,82Z" fill="url(#ribbonBackGrad)"/><path d="M76,40Q138,28 200,40Q262,52 324,40L324,84Q262,96 200,84Q138,72 76,84Z" fill="url(#ribbonFaceGrad)"/>`
+                    : `<path d="M96,44C66,42 42,58 14,50C36,62 64,60 92,62Z M94,64C64,64 40,82 12,78C36,88 64,78 96,80Z M304,48C334,46 358,34 386,42C364,52 336,56 308,60Z M306,68C336,68 360,80 388,74C362,86 334,82 304,84Z" fill="url(#ribbonBackGrad)"/><path d="M88,38C155,18 245,58 312,38L312,84C245,104 155,64 88,84Z" fill="url(#ribbonFaceGrad)"/>`;
+                art = `<defs><path id="labelPath" d="${d}"/></defs><g filter="url(#ribbonShadow)">${shape}</g><text fill="#26160a" font-family="${font}" font-size="${parchmentFontSize(info.clean, 20, 18)}" font-weight="700"><textPath href="#labelPath" startOffset="50%" text-anchor="middle">${esc(info.clean)}</textPath></text>`;
+            } else if (code === 'T05' || code === 'T08_2' || code === 'T11' || code === 'T12') {
+                if (code === 'T05') {
+                    art = `<g filter="url(#ribbonShadow)"><path d="M30,96L94,86L94,120L30,130L44,112Z M370,14L306,24L306,58L370,48L356,30Z" fill="url(#ribbonBackGrad)"/><polygon points="86,66 314,68 308,90 80,88" fill="url(#ribbonBackGrad)"/><polygon points="84,36 316,18 316,52 84,70" fill="url(#ribbonFaceGrad)"/><polygon points="84,82 316,64 316,98 84,116" fill="url(#ribbonFaceGrad)"/></g>${text(200,49,a,parchmentFontSize(lines[0],18,16),'#26160a','transform="rotate(-4.4 200 44)"')}${text(200,95,b,parchmentFontSize(lines[1],18,16),'#26160a','transform="rotate(-4.4 200 90)"')}`;
+                } else if (code === 'T08_2') {
+                    art = `<g filter="url(#ribbonShadow)"><path d="M78,80L24,74L40,89L22,104L80,100Z M322,80L376,74L360,89L378,104L320,100Z" fill="url(#ribbonBackGrad)"/><path d="M134,48L322,74L314,98L126,72Z" fill="url(#ribbonBackGrad)"/><path d="M128,24Q200,16 272,26L268,52Q200,42 124,50Z M74,72Q200,60 326,72L322,106Q200,94 78,106Z" fill="url(#ribbonFaceGrad)" stroke="#26160a" stroke-width="1.8"/></g>${text(198,41,a,parchmentFontSize(lines[0],17,11),'#4e331e')}${text(200,92,b,parchmentFontSize(lines[1],20,16))}`;
+                } else if (code === 'T11') {
+                    art = `<g filter="url(#ribbonShadow)"><path d="M298,26C328,16 352,26 378,18C356,32 330,32 302,36Z M306,52L94,80L102,106L314,78Z M100,96C70,96 44,86 18,94C42,104 68,104 102,106Z M92,28Q202,12 312,24L316,54Q202,42 96,58Z M88,80Q202,64 308,76L312,108Q202,96 92,112Z" fill="url(#ribbonBackGrad)"/><path d="M92,28Q202,12 312,24L316,54Q202,42 96,58Z M88,80Q202,64 308,76L312,108Q202,96 92,112Z" fill="url(#ribbonFaceGrad)" stroke="#26160a" stroke-width="1.8"/></g>${text(204,44,a,parchmentFontSize(lines[0],20,16))}${text(200,96,b,parchmentFontSize(lines[1],20,16))}`;
+                } else {
+                    art = `<g filter="url(#ribbonShadow)"><path d="M102,26C72,16 48,26 22,18C44,32 70,32 98,36Z M94,52L306,80L298,106L86,78Z M300,96C330,96 356,86 382,94C358,104 332,104 298,106Z M88,24Q198,12 308,28L304,58Q198,42 84,54Z M92,76Q198,64 312,80L308,112Q198,96 88,108Z" fill="url(#ribbonBackGrad)"/><path d="M88,24Q198,12 308,28L304,58Q198,42 84,54Z M92,76Q198,64 312,80L308,112Q198,96 88,108Z" fill="url(#ribbonFaceGrad)" stroke="#26160a" stroke-width="1.8"/></g>${text(196,44,a,parchmentFontSize(lines[0],20,16))}${text(200,96,b,parchmentFontSize(lines[1],20,16))}`;
+                }
+            } else if (code === 'T06' || code === 'T07') {
+                view = '0 0 400 140';
+                const shape = code === 'T06'
+                    ? `<polygon points="18,92 64,84 64,116 18,124 30,108" fill="url(#ribbonBackGrad)"/><polygon points="56,74 96,68 96,104 56,110" fill="#87633b"/><polygon points="382,16 336,24 336,56 382,48 370,32" fill="url(#ribbonBackGrad)"/><polygon points="344,36 304,42 304,78 344,72" fill="#87633b"/><polygon points="88,56 312,36 312,84 88,104" fill="url(#ribbonFaceGrad)"/>`
+                    : `<path d="M94,26L20,16L40,36L18,54L94,62Z M306,80L380,88L360,108L382,126L306,116Z" fill="url(#ribbonBackGrad)"/><polygon points="82,36 94,62 76,56" fill="#4e321a"/><polygon points="318,106 306,80 324,86" fill="#4e321a"/><polygon points="82,36 318,58 318,106 82,84" fill="url(#ribbonFaceGrad)"/>`;
+                art = `<g filter="url(#ribbonShadow)">${shape}</g>${text(200,76,esc(info.clean),parchmentFontSize(info.clean,20,16),'#26160a',code === 'T06' ? 'transform="rotate(-5.1 200 70)"' : 'transform="rotate(5.3 200 71)"')}`;
+            } else if (code === 'T08_3' || code === 'T10' || code === 'T09' && lines.length === 3) {
+                view = '0 0 400 156';
+                const pyramid = code === 'T08_3';
+                const base = pyramid
+                    ? `<path d="M74,64L22,58L38,73L20,88L76,84Z M326,64L378,58L362,73L380,88L324,84Z M134,36L274,54L268,72L128,54Z M134,82L274,100L268,118L128,100Z" fill="url(#ribbonBackGrad)"/><path d="M130,16Q200,10 270,18L268,38Q200,30 128,36Z M68,54Q200,44 332,54L328,88Q200,78 72,88Z M130,106Q200,100 270,108L268,128Q200,120 128,126Z" fill="url(#ribbonFaceGrad)" stroke="#26160a" stroke-width="1.8"/>`
+                    : `<path d="M134,16C106,8 84,16 56,8C78,20 102,20 130,24Z M116,34L286,56L280,76L110,54Z M116,78L286,100L280,120L110,98Z M268,122C296,124 320,114 348,122C324,130 298,130 266,132Z" fill="url(#ribbonBackGrad)"/><path d="M114,14Q200,6 286,18L283,38Q200,26 111,34Z M96,56Q200,46 304,60L300,84Q200,70 92,80Z M114,102Q200,94 286,106L283,128Q200,116 111,124Z" fill="url(#ribbonFaceGrad)" stroke="#26160a" stroke-width="1.8"/>`;
+                art = `<g filter="url(#ribbonShadow)">${base}</g>${text(200,30,a,parchmentFontSize(lines[0],17,13),'#4e331e')}${text(200,75,b,parchmentFontSize(lines[1],20,18))}${text(200,120,c,parchmentFontSize(lines[2],17,13),'#4e331e')}`;
+            } else if (code === 'T09' && lines.length === 2) {
+                art = `<g filter="url(#ribbonShadow)"><path d="M118,32C88,24 62,34 32,24C54,38 80,38 114,42Z M114,44C84,42 58,54 30,50C56,58 84,52 116,54Z M106,54L296,80L288,104L98,78Z M284,96C314,96 340,86 368,94C344,104 316,104 282,106Z M282,108C312,112 338,122 366,116C338,126 310,118 280,118Z M102,28Q200,18 298,32L294,60Q200,46 98,56Z M102,76Q200,66 298,80L294,110Q200,96 98,106Z" fill="url(#ribbonBackGrad)"/><path d="M102,28Q200,18 298,32L294,60Q200,46 98,56Z M102,76Q200,66 298,80L294,110Q200,96 98,106Z" fill="url(#ribbonFaceGrad)" stroke="#26160a" stroke-width="1.8"/></g>${text(198,47,a,parchmentFontSize(lines[0],20,15))}${text(198,96,b,parchmentFontSize(lines[1],20,15))}`;
+            } else {
+                view = '0 0 400 135';
+                art = `<g filter="url(#ribbonShadow)"><path d="M105,54C72,48 48,60 16,50C38,64 66,64 100,66Z M102,72C68,72 44,86 14,82C40,92 70,84 104,84Z M295,54C328,48 352,60 384,50C362,64 334,64 300,66Z M298,72C332,72 356,86 386,82C360,92 330,84 296,84Z M94,48Q200,36 306,48L306,84Q200,72 94,84Z" fill="url(#ribbonBackGrad)"/><path d="M94,48Q200,36 306,48L306,84Q200,72 94,84Z" fill="url(#ribbonFaceGrad)" stroke="#26160a" stroke-width="1.9"/></g>${text(200,71,esc(info.clean),parchmentFontSize(info.clean,21,16))}`;
+            }
+
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="156" viewBox="${view}"><defs><linearGradient id="ribbonFaceGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#c8a878"/><stop offset="16%" stop-color="#efe0c2"/><stop offset="50%" stop-color="#fbf3e1"/><stop offset="84%" stop-color="#efe0c2"/><stop offset="100%" stop-color="#c8a878"/></linearGradient><linearGradient id="ribbonBackGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8b673e"/><stop offset="50%" stop-color="#b49264"/><stop offset="100%" stop-color="#6e4e2c"/></linearGradient><pattern id="etchHatch" width="5" height="5" patternTransform="rotate(35 0 0)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="5" stroke="#26160a" stroke-width=".9" stroke-opacity=".34"/></pattern><pattern id="crossHatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0,6L6,0M-1,1L1,-1M5,7L7,5" stroke="#26160a" stroke-width=".8" stroke-opacity=".32"/><path d="M0,0L6,6" stroke="#26160a" stroke-width=".65" stroke-opacity=".22"/></pattern><filter id="ribbonShadow" x="-15%" y="-15%" width="130%" height="135%"><feDropShadow dx="0" dy="3.5" stdDeviation="3" flood-color="#26160a" flood-opacity=".28"/></filter></defs>${art}</svg>`;
+            return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+        }
+
         function drawParchmentRibbon(context, x, y, name, opacity = 1) {
+            let image = parchmentSvgImages.get(name);
+            if (!image) {
+                image = new Image();
+                image.onload = () => {};
+                const label = getParchmentLabel(name);
+                image.src = createParchmentSvg(label);
+                parchmentSvgImages.set(name, image);
+            }
+            if (!image.complete || !image.naturalWidth) return;
+            const label = getParchmentLabel(name);
+            const sourceHeight = label.lines.length === 1 ? 135 : label.lines.length === 2 ? 145 : 156;
+            const width = 170;
             context.save();
             context.globalAlpha = opacity;
-            context.translate(x, y - 48);
-            const hoverOffset = Math.sin(Date.now() / 260) * 3.5;
-            context.translate(0, hoverOffset);
-            context.font = "italic bold 12px 'Dancing Script', 'Georgia', serif";
-            const textWidth = context.measureText(name).width;
-            const w = Math.max(92, textWidth + 26);
-            const h = 21;
-            context.shadowColor = "rgba(43, 26, 10, 0.32)";
+            context.translate(x, y - 58 + Math.sin(Date.now() / 260) * 3.5);
+            context.shadowColor = 'rgba(43, 26, 10, 0.34)';
             context.shadowBlur = 5;
-            context.shadowOffsetY = 4;
-            context.fillStyle = "#ebd5b6";
-            context.strokeStyle = "#402611";
-            context.lineWidth = 1.8;
-            context.beginPath();
-            context.rect(-w / 2, -h / 2, w, h);
-            context.fill();
-            context.stroke();
-            context.lineWidth = 1;
-            context.beginPath();
-            context.moveTo(-w / 2, -h / 2); context.lineTo(-w / 2 - 12, -h / 2 + 5); context.lineTo(-w / 2, 0); context.lineTo(-w / 2 - 12, h / 2 - 5); context.lineTo(-w / 2, h / 2);
-            context.moveTo(w / 2, -h / 2); context.lineTo(w / 2 + 12, -h / 2 + 5); context.lineTo(w / 2, 0); context.lineTo(w / 2 + 12, h / 2 - 5); context.lineTo(w / 2, h / 2);
-            context.stroke();
-            context.fillStyle = "#b59972";
-            context.beginPath(); context.moveTo(-w / 2, h / 2); context.lineTo(-w / 2 - 4, h / 2 + 5); context.lineTo(-w / 2 + 4, h / 2); context.fill();
-            context.beginPath(); context.moveTo(w / 2, h / 2); context.lineTo(w / 2 + 4, h / 2 + 5); context.lineTo(w / 2 - 4, h / 2); context.fill();
-            context.shadowBlur = 0; context.shadowOffsetY = 0;
-            context.fillStyle = "#261509"; context.textAlign = "center"; context.textBaseline = "middle";
-            context.fillText(name, 0, 1);
+            context.shadowOffsetY = 3;
+            context.drawImage(image, -width / 2, -sourceHeight * width / 400 / 2, width, sourceHeight * width / 400);
             context.restore();
         }
 
