@@ -33,7 +33,7 @@
 
         .embossed-paper-bg {
             background-color: #fbf9f5; /* Un tono pergamino o blanco rotativo */
-            background-image: url("https://github.com/Konekoni/invitacion/blob/b02f7e20957f278c79eef2381d6f1012b748e5a6/evenstar.png"); /* O la ruta relativa: assets/images/evenstar.png */
+            background-image: url("./assets/evenstar.png"); 
             background-repeat: repeat;
             background-size: 120px 120px;
             /* Esto le da un aspecto sutil de marca de agua en relieve */
@@ -553,18 +553,18 @@
                     
                     <!-- CARA INTERIOR: Segundo PNG (invit_web.png) siempre con fondo blanco -->
                     <div class="absolute inset-0 w-full h-full bg-white rounded-lg overflow-hidden flex items-center justify-center p-1 border border-slate-200 z-10" style="background-color: #ffffff !important;">
-                        <img id="front" src="https://uploads.onecompiler.io/44nfcewhu/1794673053955/invit_web.png" alt="Invitación Interior" class="w-full h-full object-contain">
+                        <img id="front" src="./assets/invit_web.png" alt="Invitación Interior" class="w-full h-full object-contain">
                     </div>
 
                     <!-- SOLAPA INFERIOR TRANSPARENTE (Se abre hacia abajo en una capa inferior a front_up) -->
                     <div id="blue-cover-bottom" class="blue-cover-flap-bottom absolute inset-0 w-full h-full rounded-lg overflow-hidden z-20 flex items-center justify-center pointer-events-none">
-                        <img src="https://uploads.onecompiler.io/44nfcewhu/1794739540689/front_down.png.png" alt="Solapa Inferior de la Invitación" class="w-full h-full object-cover">
+                        <img src="./assets/front_down.png.png" alt="Solapa Inferior de la Invitación" class="w-full h-full object-cover">
                     </div>
 
                     <!-- PORTADA AZUL SUPERIOR (Se abre hacia arriba quedando invertida, por encima de la inferior) -->
                     <div id="blue-cover" class="blue-cover-flap absolute inset-0 w-full h-full rounded-lg overflow-hidden z-30 flex items-center justify-center">
                         <!-- Reemplaza la URL del src por el enlace directo a tu nuevo PNG -->
-                        <img src="https://uploads.onecompiler.io/44nfcewhu/1794672805823/front_up.png" alt="Portada Personalizada del Sobre" class="w-full h-full object-cover" onerror="this.style.display='none'; document.getElementById('svg-hobbit-fallback').classList.remove('hidden');">
+                        <img src="./assets/front_up.png" alt="Portada Personalizada del Sobre" class="w-full h-full object-cover" onerror="this.style.display='none'; document.getElementById('svg-hobbit-fallback').classList.remove('hidden');">
                         
                         <!-- SVG de respaldo por si la imagen fallase al cargar -->
                         <svg id="svg-hobbit-fallback" class="hidden w-full h-full" viewBox="0 0 840 595" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -819,7 +819,7 @@
                     <!-- Cabecera del Mapa -->
                     <div class="relative px-6 pt-1 pb-2 text-center select-none">
                         <div class="flex justify-center mb-1">
-                            <img src="https://uploads.onecompiler.io/44nfcewhu/1794758228232/voluta.png" alt="" width="200" class="h-8 object-contain">
+                            <img src="./assets/voluta.png" alt="" width="200" class="h-8 object-contain">
                         </div>
 
                         <h2 class="font-tolkien-title text-3xl sm:text-5xl font-bold text-[#1A1A1A] tracking-wider uppercase leading-tight">
@@ -827,7 +827,7 @@
                         </h2>
 
                         <div class="flex justify-center mt-1 mb-2">
-                            <img src="https://uploads.onecompiler.io/44nfcewhu/1794758228232/voluta.png" alt="" width="200" class="h-8 object-contain" style="transform: scaleY(-1);">
+                            <img src="./assets/voluta.png" alt="" width="200" class="h-8 object-contain" style="transform: scaleY(-1);">
                         </div>
                     </div>
 
@@ -917,14 +917,14 @@
                             <!-- PRIMER DRAGÓN EN LAS MONTAÑAS INICIALES -->
                             <g transform="translate(220, 18)">
                                 <g class="animate-dragon">
-                                    <image id="dragon_inicial" href="https://uploads.onecompiler.io/44nfcewhu/1794668761610/dragon_nuestra_historia.png"
+                                    <image id="dragon_inicial" href="./assets/dragon_nuestra_historia.png"
                                           x="20" y="-10" width="200" preserveAspectRatio="xMidYMid meet" />
 
                                 </g>
                             </g>
 
                             <!-- Cordilleras Derecha: NACHO 07·1998 -->
-                            <image id="nacho" href="https://uploads.onecompiler.io/44nfcewhu/1794668991205/monta%C3%83%C2%B1as_nacho.png"
+                            <image id="nacho" href="./assets/monta%C3%83%C2%B1as_nacho.png"
                                    x="500" y="20" width="250" preserveAspectRatio="xMidYMid meet" />
 
 
@@ -934,7 +934,7 @@
                             </g>
 
                             <!-- Cordilleras Izquierda: IRENE 12·1998 -->
-                            <image id="irene" href="https://uploads.onecompiler.io/44nfcewhu/1794668995887/monta%C3%83%C2%B1as_irene.png"
+                            <image id="irene" href="./assets/monta%C3%83%C2%B1as_irene.png"
                                    x="50" y="190" width="130" preserveAspectRatio="xMidYMid meet" />
 
 
@@ -944,12 +944,12 @@
                             </g>
 
                             <!-- Bosque central entre cordilleras -->
-                            <image id="bosque" href="https://uploads.onecompiler.io/44nfcewhu/1794669003691/bosque_1.png"
+                            <image id="bosque" href="./assets/bosque_1.png"
                                    x="220" y="180" width="370"  preserveAspectRatio="xMidYMid meet" />
 
 
                             <!-- Cruce de caminos con el texto integrado en la ilustración PNG -->
-                            <image id="path-sign" href="https://uploads.onecompiler.io/44nfcewhu/1794671641784/pathsign.png"
+                            <image id="path-sign" href="./assets/pathsign.png"
                                    x="420" y="390" width="100" height="105" preserveAspectRatio="xMidYMid meet" />
 
                             <!-- TRAMO B: DATING (02·2016) — CASTILLO, LAGO Y ROSA DE LOS VIENTOS -->
@@ -957,7 +957,7 @@
                                   d="M 412 582 C 485 565, 655 574, 682 600 C 702 620, 616 635, 510 630 C 418 625, 336 632, 340 615 C 344 598, 380 590, 412 582 Z" />
 
                             <!-- Castillo Disney junto al hito Dating -->
-                            <image id="dating-castle" href="https://uploads.onecompiler.io/44nfcewhu/1794669010504/disney.png"
+                            <image id="dating-castle" href="./assets/disney.png"
                                    x="105" y="510" width="200" height="140" preserveAspectRatio="xMidYMid meet" />
 
                             <g filter="url(#text-halo)">
@@ -966,12 +966,12 @@
                             </g>
 
                             <!-- Brújula ilustrada -->
-                            <image id="story-compass" href="https://uploads.onecompiler.io/44nfcewhu/1794669023971/compass.png"
+                            <image id="story-compass" href="./assets/compass.png"
                                    x="53" y="670" width="130" height="130" preserveAspectRatio="xMidYMid meet" />
 
                             <!-- TRAMO C: HOME (09·2022) — DOS PUEBLOS FORTIFICADOS Y BAHÍA -->
                             <g transform="translate(0, 875)">
-                                <image id="home-landscape" href="https://uploads.onecompiler.io/44nfcewhu/1794670871776/home.png"
+                                <image id="home-landscape" href="./assets/home.png"
                                        x="25" y="-50" width="740"  preserveAspectRatio="xMidYMid meet" />
 
                                 <g filter="url(#text-halo)">
@@ -987,10 +987,10 @@
 
                             <!-- TRAMO D: RING (04·2026) — ILUSTRACIÓN PNG Y ELEMENTOS SOBRE EL RÍO -->
                             <!-- Fondo completo de Ring. Ajusta x, y, width y height para recolocarlo o redimensionarlo. -->
-                            <image id="ring-landscape" href="https://uploads.onecompiler.io/44nfcewhu/1794669777886/pagoda.png"
+                            <image id="ring-landscape" href="./assets/pagoda.png"
                                    x="80" y="1120" width="200"  preserveAspectRatio="xMidYMid meet" />
                             
-                            <image id="ring-pagoda2" href="https://uploads.onecompiler.io/44nfcewhu/1794669773992/pagoda2.png"
+                            <image id="ring-pagoda2" href="./assets/pagoda2.png"
                                    x="500" y="1080" width="80"  preserveAspectRatio="xMidYMid meet" />
                             
                             <!-- Copia sincronizada del río: queda sobre el fondo, pero bajo el puente y el torii. -->
@@ -998,12 +998,12 @@
                                  clip-path="url(#ring-river-clip)" />
 
                             <!-- Puente volteado horizontalmente (espejo lateral sobre sí mismo) -->
-                            <image id="ring-bridge" href="https://uploads.onecompiler.io/44nfcewhu/1794668931506/ring_river.png"
+                            <image id="ring-bridge" href="./assets/ring_river.png"
                                   x="230" y="1130" width="100" preserveAspectRatio="xMidYMid meet"
                                   transform="translate(600, 0) scale(-1, 1)" />
 
                             <!-- Torii/puerta: colócalo más abajo para que el río pase también por detrás. -->
-                            <image id="ring-torii" href="https://uploads.onecompiler.io/44nfcewhu/1794668941348/ring_river_door.png"
+                            <image id="ring-torii" href="./assets/ring_river_door.png"
                                    x="355" y="1250" width="90"  preserveAspectRatio="xMidYMid meet" />
 
                             <g filter="url(#text-halo)">
@@ -1012,20 +1012,20 @@
                             </g>
 
                             <!-- TRAMO E: TRANSICIÓN COMPACTA RING -> WEDDING -->
-                            <image id="mountain_end" href="https://uploads.onecompiler.io/44nfcewhu/1794668956962/monta%C3%83%C2%B1as_final.png"
+                            <image id="mountain_end" href="./assets/monta%C3%83%C2%B1as_final.png"
                                 x="50" y="1500" width="350"  preserveAspectRatio="xMidYMid meet" />
 
 
                             <!-- SEGUNDO DRAGÓN ENCIMA DE LA IGLESIA -->
                             <g transform="translate(415, 1445)">
                                 <g class="animate-dragon">
-                                    <image id="dragon_final" href="https://uploads.onecompiler.io/44nfcewhu/1794668791051/drag%C3%83%C2%B3n_iglesia.png"
+                                    <image id="dragon_final" href="./assets/drag%C3%83%C2%B3n_iglesia.png"
                                         x="10" y="-5" width="250"  preserveAspectRatio="xMidYMid meet" />
                                 </g>
                             </g>
 
                             <!-- SANTUARIO / IGLESIA DE WEDDING (05·2027) -->
-                            <image id="iglesia" href="https://uploads.onecompiler.io/44nfcewhu/1794668914782/iglesia.png"
+                            <image id="iglesia" href="./assets/iglesia.png"
                                 x="450" y="1560" width="200"  preserveAspectRatio="xMidYMid meet" />
 
                             <g filter="url(#text-halo)">
@@ -1035,7 +1035,7 @@
 
                             <!-- TRAMO F: EL TREN DE VAPOR Y EL LAGO TRAS LA IGLESIA -->
                             <g transform="translate(110, 1955)">
-                                <image id="tren" href="https://uploads.onecompiler.io/44nfcewhu/1794672402151/tren.png"
+                                <image id="tren" href="./assets/tren.png"
                                       x="-50" y="-40" width="400"  preserveAspectRatio="xMidYMid meet" />
 
                                 <!-- Lago junto al tren -->
@@ -1149,9 +1149,9 @@
             <div class="max-w-sm mx-auto mb-20 px-4 select-none" aria-hidden="true">
                 <div class="relative flex items-center justify-center min-h-[180px]">
                     <svg class="absolute inset-0 w-full h-full scale-[1.45]" viewBox="0 0 400 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <image href="https://uploads.onecompiler.io/44nfcewhu/1794669134951/volutas.png" x="55" y="10" width="290" height="90" preserveAspectRatio="xMidYMid meet" transform="translate(0 220) scale(1 -1)" class="dark-invert-preserve-blue" />
+                        <image href="./assets/volutas.png" x="55" y="10" width="290" height="90" preserveAspectRatio="xMidYMid meet" transform="translate(0 220) scale(1 -1)" class="dark-invert-preserve-blue" />
                     </svg>
-                    <img src="https://uploads.onecompiler.io/44nfcewhu/1794662748442/evenstar.png" alt="Estrella élfica" class="relative z-10 w-24 h-24 sm:w-28 sm:h-28 object-contain footer-crest-img evenstar-dark-glow drop-shadow-sm">
+                    <img src="./assets/evenstar.png" alt="Estrella élfica" class="relative z-10 w-24 h-24 sm:w-28 sm:h-28 object-contain footer-crest-img evenstar-dark-glow drop-shadow-sm">
                 </div>
             </div>
 
@@ -1260,15 +1260,15 @@
               <svg class="w-full h-auto block mx-auto" viewBox="230 70 340 440" preserveAspectRatio="xMidYMid meet">
                     <g id="final-sword-emblem">
                         <!-- Volutas Élficas -->
-                        <image href="https://uploads.onecompiler.io/44nfcewhu/1794669134951/volutas.png" x="265" y="75" width="270" height="70" preserveAspectRatio="xMidYMid meet" class="dark-invert-preserve-blue" />
+                        <image href="./assets/volutas.png" x="265" y="75" width="270" height="70" preserveAspectRatio="xMidYMid meet" class="dark-invert-preserve-blue" />
 
                         <!-- Texto circular del anillo girando antihorario -->
                         <g class="ring-inscription-group">
-                            <image href="https://uploads.onecompiler.io/44nfcewhu/1794668753444/texto_anillo.png" x="270" y="228" width="260" height="260" preserveAspectRatio="xMidYMid meet" class="ring-text-dark-white" />
+                            <image href="./assets/texto_anillo.png" x="270" y="228" width="260" height="260" preserveAspectRatio="xMidYMid meet" class="ring-text-dark-white" />
                         </g>
 
                         <!-- Espada vertical -->
-                        <image href="https://uploads.onecompiler.io/44nfcewhu/1794668757459/espada_gandalf.png" x="340" y="105" width="120" height="370" preserveAspectRatio="xMidYMid meet" class="dark-invert-preserve-blue" />
+                        <image href="./assets/espada_gandalf.png" x="340" y="105" width="120" height="370" preserveAspectRatio="xMidYMid meet" class="dark-invert-preserve-blue" />
                     </g>
                 </svg>
             </div>
@@ -1353,7 +1353,7 @@
             <section aria-label="Mensaje rúnico secreto" class="max-w-2xl mx-auto mt-14 mb-4 px-4 text-center">
                 <!-- Ornamento superior -->
                 <div class="flex justify-center mb-3 select-none">
-                    <img src="https://uploads.onecompiler.io/44nfcewhu/1794758228232/voluta.png" alt="" width="200" class="h-8 object-contain">
+                    <img src="./assets/voluta.png" alt="" width="200" class="h-8 object-contain">
                 </div>
 
                 <!-- Pista permanente y textos alternativos con espacio reservado -->
@@ -1371,7 +1371,7 @@
 
                 <!-- Ornamento inferior -->
                 <div class="flex justify-center mt-3 select-none">
-                    <img src="https://uploads.onecompiler.io/44nfcewhu/1794758228232/voluta.png" alt="" width="200" class="h-8 object-contain" style="transform: scaleY(-1);">
+                    <img src="./assets/voluta.png" alt="" width="200" class="h-8 object-contain" style="transform: scaleY(-1);">
                 </div>
             </section>
 
@@ -2436,15 +2436,15 @@
         // =========================================================================
         (function initAlphaEmbossedPattern() {
             const motifs = [
-                { url: 'https://uploads.onecompiler.io/44nfcewhu/1794662748442/evenstar.png', x: 54, y: 54, size: 68, rot: -12 },
-                { url: 'https://uploads.onecompiler.io/44nfcewhu/1794662748442/evenstar.png', x: 160, y: 54, size: 52, rot: 22 },
-                { url: 'https://uploads.onecompiler.io/44nfcewhu/1794662748442/evenstar.png', x: 266, y: 54, size: 66, rot: 8 },
-                { url: 'https://uploads.onecompiler.io/44nfcewhu/1794662748442/evenstar.png', x: 54, y: 160, size: 54, rot: 16 },
-                { url: 'https://uploads.onecompiler.io/44nfcewhu/1794662748442/evenstar.png', x: 160, y: 160, size: 74, rot: 0 },
-                { url: 'https://uploads.onecompiler.io/44nfcewhu/1794662748442/evenstar.png', x: 266, y: 160, size: 54, rot: -18 },
-                { url: 'https://uploads.onecompiler.io/44nfcewhu/1794662748442/evenstar.png', x: 54, y: 266, size: 64, rot: -20 },
-                { url: 'https://uploads.onecompiler.io/44nfcewhu/1794662748442/evenstar.png', x: 160, y: 266, size: 52, rot: 14 },
-                { url: 'https://uploads.onecompiler.io/44nfcewhu/1794662748442/evenstar.png', x: 266, y: 266, size: 68, rot: -10 }
+                { url: './assets/evenstar.png', x: 54, y: 54, size: 68, rot: -12 },
+                { url: './assets/evenstar.png', x: 160, y: 54, size: 52, rot: 22 },
+                { url: './assets/evenstar.png', x: 266, y: 54, size: 66, rot: 8 },
+                { url: './assets/evenstar.png', x: 54, y: 160, size: 54, rot: 16 },
+                { url: './assets/evenstar.png', x: 160, y: 160, size: 74, rot: 0 },
+                { url: './assets/evenstar.png', x: 266, y: 160, size: 54, rot: -18 },
+                { url: './assets/evenstar.png', x: 54, y: 266, size: 64, rot: -20 },
+                { url: './assets/evenstar.png', x: 160, y: 266, size: 52, rot: 14 },
+                { url: './assets/evenstar.png', x: 266, y: 266, size: 68, rot: -10 }
             ];
 
             const uniqueUrls = [...new Set(motifs.map(m => m.url))];
