@@ -184,7 +184,7 @@
         }
 
         body.valinor-dark .ring-text-dark-white {
-            filter: brightness(0) invert(1) !important;
+            filter: brightness(0) invert(1) drop-shadow(0 0 8px rgba(125, 211, 252, 0.65)) !important;
         }
 
         body.valinor-dark .evenstar-dark-glow {
@@ -444,6 +444,52 @@
         }
         body.valinor-dark #rsvp-reminder-panel h2 { color: #f1f5f9 !important; }
         body.valinor-dark #rsvp-reminder-panel p { color: #cbd5e1 !important; }
+
+        .mission-secret-stamps {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            height: 0;
+            margin: 0;
+            z-index: 3;
+            pointer-events: none;
+        }
+        .mission-secret-stamp {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 32px;
+            padding: 5px 11px;
+            border: 2px solid #a52828;
+            outline: 1px solid rgba(165, 40, 40, .72);
+            outline-offset: -5px;
+            color: #a52828;
+            background: transparent !important;
+            font: 700 9px 'Cinzel', serif;
+            letter-spacing: .13em;
+            text-transform: uppercase;
+            transform: rotate(-3deg);
+            box-shadow: 0 2px 8px rgba(90, 20, 20, .16);
+        }
+        .mission-secret-stamp:first-child {
+            position: absolute;
+            left: calc(50% - 150px);
+            top: 13px;
+            transform: rotate(-8deg);
+        }
+        .mission-secret-stamp:nth-child(2) {
+            position: absolute;
+            left: calc(50% + 43px);
+            top: 21px;
+            transform: rotate(5deg);
+        }
+        #secret-mission-panel .mission-trophy { position: relative; z-index: 1; }
+        @media (max-width: 480px) {
+            .mission-secret-stamp { min-height: 26px; padding: 4px 6px; font-size: 7px; letter-spacing: .09em; }
+            .mission-secret-stamp:first-child { left: calc(50% - 122px); top: 16px; }
+            .mission-secret-stamp:nth-child(2) { left: calc(50% + 35px); top: 22px; }
+        }
 
         @keyframes missionReveal {
             from { opacity: 0; transform: translateY(18px) scale(.94); }
@@ -1407,6 +1453,8 @@
         let rsvpReminderTimer = null;
         let rsvpReminderDismissed = false;
         let rsvpVisitRegistered = false;
+        let rsvpReminderLastActivity = 0;
+        let rsvpActivityTrackingStarted = false;
         let missionPopupPending = false;
 
         function toggleThemeAndRunes() {
@@ -2355,31 +2403,54 @@
             markRsvpActivity();
         }
 
+        function scheduleRsvpReminder(delay = 60 * 1000) {
+            clearTimeout(rsvpReminderTimer);
+            if (hasConfirmedRsvp() || rsvpReminderDismissed) return;
+
+            rsvpReminderTimer = setTimeout(() => {
+                if (hasConfirmedRsvp() || rsvpReminderDismissed) return;
+                const idleTime = Date.now() - rsvpReminderLastActivity;
+                const remainingIdleTime = 60 * 1000 - idleTime;
+                if (remainingIdleTime > 0) {
+                    scheduleRsvpReminder(remainingIdleTime);
+                    return;
+                }
+                document.getElementById('rsvp-reminder-modal')?.classList.remove('hidden');
+            }, delay);
+        }
+
+        function noteRsvpInteraction() {
+            rsvpReminderLastActivity = Date.now();
+            document.getElementById('rsvp-reminder-modal')?.classList.add('hidden');
+            scheduleRsvpReminder();
+        }
+
         function startRsvpReminderTracking() {
             try {
                 rsvpReminderDismissed = localStorage.getItem('ireneNachoRsvpReminderDismissed') === 'true';
             } catch (_) {}
             if (hasConfirmedRsvp() || rsvpReminderDismissed) return;
 
-            let visitCount = 0;
-            try {
-                if (!rsvpVisitRegistered) {
-                    visitCount = Number(localStorage.getItem('ireneNachoRsvpVisitCount') || 0) + 1;
-                    localStorage.setItem('ireneNachoRsvpVisitCount', String(visitCount));
-                    rsvpVisitRegistered = true;
-                } else {
-                    visitCount = Number(localStorage.getItem('ireneNachoRsvpVisitCount') || 1);
+            if (!rsvpActivityTrackingStarted) {
+                const rsvpSection = document.getElementById('sec-rsvp');
+                if (rsvpSection) {
+                    ['pointerdown', 'focusin', 'input', 'change', 'keydown', 'click'].forEach(eventName => {
+                        rsvpSection.addEventListener(eventName, noteRsvpInteraction, true);
+                    });
+                    rsvpActivityTrackingStarted = true;
                 }
-            } catch (_) {
-                visitCount = rsvpVisitRegistered ? 1 : 2;
+            }
+
+            if (!rsvpVisitRegistered) {
+                try {
+                    const visitCount = Number(localStorage.getItem('ireneNachoRsvpVisitCount') || 0) + 1;
+                    localStorage.setItem('ireneNachoRsvpVisitCount', String(visitCount));
+                } catch (_) {}
                 rsvpVisitRegistered = true;
             }
 
-            clearTimeout(rsvpReminderTimer);
-            rsvpReminderTimer = setTimeout(() => {
-                if (hasConfirmedRsvp() || rsvpReminderDismissed) return;
-                document.getElementById('rsvp-reminder-modal')?.classList.remove('hidden');
-            }, 60 * 1000);
+            if (!rsvpReminderLastActivity) rsvpReminderLastActivity = Date.now();
+            scheduleRsvpReminder();
         }
 
         function closeRsvpReminder() {
@@ -2389,12 +2460,7 @@
         function goToRsvpForm() {
             document.getElementById('rsvp-reminder-modal')?.classList.add('hidden');
             if (hasConfirmedRsvp() || rsvpReminderDismissed) return;
-            clearTimeout(rsvpReminderTimer);
-            rsvpReminderTimer = setTimeout(() => {
-                if (!hasConfirmedRsvp() && !rsvpReminderDismissed) {
-                    document.getElementById('rsvp-reminder-modal')?.classList.remove('hidden');
-                }
-            }, 60 * 1000);
+            noteRsvpInteraction();
             document.getElementById('sec-rsvp')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             setTimeout(() => document.getElementById('guest-search-input')?.focus({ preventScroll: true }), 450);
         }
@@ -2403,12 +2469,7 @@
             document.getElementById('rsvp-reminder-modal')?.classList.add('hidden');
             if (hasConfirmedRsvp()) return;
             rsvpReminderDismissed = false;
-            clearTimeout(rsvpReminderTimer);
-            rsvpReminderTimer = setTimeout(() => {
-                if (!hasConfirmedRsvp()) {
-                    document.getElementById('rsvp-reminder-modal')?.classList.remove('hidden');
-                }
-            }, 60 * 1000);
+            scheduleRsvpReminder();
         }
 
         function toggleMobileNav() {
@@ -3336,6 +3397,10 @@
         <div id="secret-mission-panel" class="mission-reveal relative w-full max-w-lg overflow-hidden rounded-3xl border border-sky-200/50 bg-[#10283d] p-7 sm:p-10 text-center shadow-2xl">
             <div class="pointer-events-none absolute inset-0 opacity-30" aria-hidden="true" style="background: radial-gradient(circle at 50% 0%, rgba(125,211,252,.55), transparent 55%);"></div>
             <div class="relative">
+                <div class="mission-secret-stamps" aria-label="Top Secret. No decir a Nacho.">
+                    <span class="mission-secret-stamp">Top Secret</span>
+                    <span class="mission-secret-stamp">No decir a Nacho</span>
+                </div>
                 <div class="mission-trophy mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-sky-200/50 bg-sky-300/10 text-4xl text-sky-200 shadow-[0_0_30px_rgba(125,211,252,0.3)]" aria-hidden="true">🏆</div>
                  <p class="mission-kicker mb-2 font-cinzel text-[10px] tracking-[0.28em] text-sky-200/80 uppercase">Logro desbloqueado</p>
                  <h2 id="secret-mission-title" class="font-cinzel text-xl sm:text-2xl font-bold leading-tight text-white">¡Has desbloqueado una misión secreta!</h2>
